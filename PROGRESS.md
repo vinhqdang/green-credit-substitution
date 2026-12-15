@@ -40,6 +40,38 @@ not the increment over the literature.
    indicator, a supervision-specific capacity measure, or an extensive-margin test of who obtains
    credit). Needs the WBES microdata, which is not in this repository.
 
+### Chosen 2026-12-15: option 3, strengthen the substance
+
+Three new analyses, each answering a stated weakness rather than reframing it:
+
+1. **Graded SBFN progression (dose-response).** Replace the binary member indicator with the
+   network's own progression stage at the survey year, coded for all 61 global-sample members
+   (primary sample already coded, Table S7). Estimate credit x stage, and credit x stage dummies
+   to test the threshold reading the Discussion leaves open, with country fixed effects on the
+   global sample. Answers: 'binary coding misses a graded process' (Limitation 2).
+2. **Supervision-specific capacity.** Replace WGI regulatory quality with banking-supervision
+   indices from the World Bank Bank Regulation and Supervision Survey (2019 wave; official
+   supervisory power, supervisory independence). Re-run the H3 triple interaction. Answers
+   Limitation 5.
+3. **Credit allocation, link 3 of the theory of change.** Make credit access (and, where the
+   survey has them, loan application and rejection) the outcome, and test whether firms in
+   pollution-intensive sectors (Mani and Wheeler dirty-industry list, mapped to ISIC 2-digit)
+   are less likely to hold credit in SBFN economies: credit ~ dirty x SBFN + controls + country
+   FE. This is the link the paper currently says it cannot observe; a result either way locates
+   where the chain breaks, which is the contribution EDE found missing.
+
+**Blocker: the WBES microdata are not in this repository or on this machine** (`raw_data/` was
+never committed, and the cloud container was replaced). Needed, at the paths the build scripts
+read:
+- `raw_data/cross_economy/green_economy_eca_mena/combined WBES_ECA MENA_2020.dta`
+- `raw_data/cross_economy/standardized_core/New_Comprehensive_July_28_2026.dta`
+- `raw_data/cross_economy/Productivity Database/Firm Level Factor Ratios_Data_and_Documentation.zip`
+- optional: the six `raw_data/green_economy_other/WBES_*_Data/*-full-data.dta` files.
+WBES terms forbid redistribution, so these must never be committed (already gitignored).
+
+Work that does not need the microdata (SBFN stage coding, BRSS indices, the dirty-industry
+mapping) started 2026-12-15.
+
 ## Status (superseded above): JDE submission returned for corrections (2026-10-06), to be resubmitted
 
 **2026-10-06: the JDE editorial office unsubmitted the manuscript** (portal record 261419443)
