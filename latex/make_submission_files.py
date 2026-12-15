@@ -1,6 +1,6 @@
-"""Build the Journal of Development Effectiveness upload files in submission_jde/:
-figures as 300-dpi LZW-compressed TIFFs numbered in manuscript order, and a zip of
-the LaTeX sources (T&F asks for both alongside the two manuscript PDFs)."""
+"""Build the Climate Policy upload files in submission_climate_policy/: figures as
+300-dpi LZW-compressed TIFFs numbered in manuscript order, a zip of the LaTeX sources,
+and copies of the manuscript, supplement and cover-letter PDFs."""
 import re
 import shutil
 import zipfile
@@ -10,7 +10,7 @@ from PIL import Image
 
 HERE = Path(__file__).parent
 FIGDIR = HERE.parent / 'output' / 'figures'
-OUT = HERE / 'submission_jde'
+OUT = HERE / 'submission_climate_policy'
 
 SOURCES = ['manuscript.tex', 'manuscript_with_authors.tex', 'chicago_refs.tex',
            'supplementary_material.tex']
@@ -34,7 +34,7 @@ def main():
         for name in names:
             z.write(FIGDIR / name, f'figures/{name}')
     for pdf in ['manuscript.pdf', 'manuscript_with_authors.pdf', 'supplementary_material.pdf',
-                'cover_letter.pdf']:
+                'cover_letter_climate_policy.pdf']:
         shutil.copy(HERE / pdf, OUT / pdf)
     print(f'wrote {OUT}')
 

@@ -6,7 +6,26 @@ session tied to the RMIT account/affiliation, not BUV. Flagging here so this can
 e.g. to check whether anything needs reconciling against RMIT's own AI-use or institutional
 policies before submission, given the paper's corresponding author is listed under BUV.
 
-## Status: desk-rejected four times; next target not yet decided (2026-12-15)
+## Status: desk-rejected four times; next target Climate Policy via T&F transfer (2026-12-15)
+
+**Climate Policy (decided 2026-12-15).** The author chose to accept Taylor & Francis's transfer
+offer to Climate Policy now, while WBES access for the re-analysis is pending. Prepared:
+`latex/cover_letter_climate_policy.tex` (new letter; names the JDE transfer), a 'Key policy
+insights' block of four bullets after the abstract in `latex/manuscript.tex` (claims taken from
+the abstract, results and discussion only), the Table S7 stage-label correction (Bangladesh 2022,
+India 2022, Peru 2023, Philippines 2023 and Tunisia 2020 now match `data/sbfn_stage_primary.csv`,
+with a note that Tunisia's stage comes from the later 2021 report), and
+`latex/make_submission_files.py` now writes `latex/submission_climate_policy/` (gitignored).
+Length: about 3,550 words of body text plus a 192-word abstract and about 920 words of references,
+well under the 7,000-word research-article limit. NOT verified, because tandfonline.com refuses
+automated fetches: whether Key policy insights are required and their format, abstract limit,
+reference style, review model (single or double anonymised), and the exact transfer procedure.
+The author should check these on the Instructions for Authors page before the final submit.
+Open issue: the abstract says bank credit is associated with 13-percentage-point higher adoption
+right after naming both samples, but the 13 pp figure is the primary (41-economy) sample's only;
+the Key policy insights and the cover letter were worded to avoid this, the abstract is unchanged.
+Still open: biographical notes, AI-use wording.
+
 
 **Rejection 4 -- Journal of Development Effectiveness (2026-12-14).** Resubmitted after the
 2026-10-06 administrative return, then desk-rejected without review. Stated reason: the topic is
