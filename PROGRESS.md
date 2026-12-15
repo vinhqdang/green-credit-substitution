@@ -42,7 +42,14 @@ not the increment over the literature.
 
 ### Chosen 2026-12-15: option 3, strengthen the substance
 
-**Analysis code written 2026-12-15, pending independent review; not yet run on real data.**
+**Analysis code written 2026-12-15; independently reviewed twice and fixed the same day; not yet run on real data.**
+Second-review fixes: D3 skips (no longer exits) when bins are too thin; Webb vs Rademacher
+weights chosen by the switcher count (g_var only reported); ISIC revision detected by counting
+firms in revision-specific divisions within the WBES universe (Rev. 4: 10-14, 41-43, 46-47, 49,
+53, 56, 58-59, 79; Rev. 3.1: 34-37, 64, 72), 90% majority rule, results written to
+`isic_revision_by_survey.csv` with a warning for unknown surveys of SBFN members; the
+no-variation economy drop applies only to logits with country FE; sbfn_active is NaN when the
+survey year is missing. On real data, check how many surveys come out 'unknown' before trusting D1-D5.
 `src/check_wbes_variables.py` (run first on the downloaded files: confirms the variables exist),
 `src/build_credit_allocation_dataset.py`, `src/analysis_sbfn_stage.py` (S1-S4),
 `src/analysis_supervision.py` (B1-B2), `src/analysis_credit_allocation.py` (C1-C5, D1-D5),

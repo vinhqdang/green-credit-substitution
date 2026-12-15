@@ -164,8 +164,9 @@ def guard_synthetic(data_dir, *out_paths):
 def fit_logit(name, formula, data, required, cluster=CLUSTER, maxiter=200):
     """Fit a clustered logit. Returns (result, used_data), or (None, None) with a SKIP message.
 
-    Economies whose outcome does not vary are dropped (printed): they carry no information
-    and make fixed-effect logits fail to converge.
+    Economies whose outcome does not vary are dropped (printed) only when the formula has the
+    country fixed effect C(cluster): they carry no information there and make the fixed-effect
+    logit fail to converge. Models without the country FE keep all economies.
     """
     missing = [c for c in required if c not in data.columns]
     if missing:
@@ -173,11 +174,12 @@ def fit_logit(name, formula, data, required, cluster=CLUSTER, maxiter=200):
         return None, None
     d = data.dropna(subset=required).copy()
     outcome = formula.split('~')[0].strip()
-    spread = d.groupby(cluster, observed=True)[outcome].agg(['min', 'max'])
-    const = sorted(spread.index[spread['min'] == spread['max']].astype(str))
-    if const:
-        print(f'[{name}] dropping {len(const)} economies with no variation in {outcome}: {const}')
-        d = d[~d[cluster].astype(str).isin(const)]
+    if f'C({cluster})' in formula:
+        spread = d.groupby(cluster, observed=True)[outcome].agg(['min', 'max'])
+        const = sorted(spread.index[spread['min'] == spread['max']].astype(str))
+        if const:
+            print(f'[{name}] dropping {len(const)} economies with no variation in {outcome}: {const}')
+            d = d[~d[cluster].astype(str).isin(const)]
     d = prepare_categories(d, required)
     if len(d) == 0:
         print(f'[SKIP] {name}: no complete cases')

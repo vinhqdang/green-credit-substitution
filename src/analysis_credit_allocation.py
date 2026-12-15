@@ -152,13 +152,13 @@ def print_switchers(name, d, sw):
     print('    ' + (', '.join(f'{names.get(i, i)} ({i})' for i in sw) or 'none'))
 
 
-def wild_inference(d, dcol, outcome, fe_cols, b_full, se_full, name, gv):
+def wild_inference(d, dcol, outcome, fe_cols, b_full, se_full, name, n_sw, gv):
     """Wild cluster bootstrap (ISO3 clusters), FE partialled out first (FWL).
 
     p-value: null imposed, seed WILD_SEED. 95% CI: percentile-t around the full-model estimate
     with the CRV1 (ISO3) standard error, from bootstrapped t-statistics (null not imposed),
-    seed WILD_SEED + 1. Webb weights if fewer than 12 clusters have variation in the treatment,
-    else Rademacher.
+    seed WILD_SEED + 1. Webb weights if fewer than 12 switcher economies, else Rademacher.
+    The switcher count (n_sw) drives the choice; gv is reported only.
     """
     import pyfixest as pf
     x = (d[dcol] * d['sbfn_active']).to_numpy(dtype=float)
@@ -177,7 +177,7 @@ def wild_inference(d, dcol, outcome, fe_cols, b_full, se_full, name, gv):
     if abs(b_fwl - b_full) > 1e-6 * max(1.0, abs(b_full)):
         print(f'WARNING [{name}]: FWL coefficient {b_fwl:.6f} differs from full-FE {b_full:.6f}')
 
-    weights = 'webb' if gv < 12 else 'rademacher'
+    weights = 'webb' if n_sw < 12 else 'rademacher'
     kw = dict(param='x_t', cluster='iso_id', reps=WILD_REPS, weights_type=weights)
     p_val = float(rr.wildboottest(impose_null=True, seed=WILD_SEED, **kw)['Pr(>|t|)'])
     _, draws = rr.wildboottest(impose_null=False, return_bootstrapped_t_stats=True,
@@ -185,7 +185,7 @@ def wild_inference(d, dcol, outcome, fe_cols, b_full, se_full, name, gv):
     draws = np.asarray(draws, dtype=float)
     q_lo, q_hi = np.quantile(draws, [0.025, 0.975])
     ci_low, ci_high = b_full - se_full * q_hi, b_full - se_full * q_lo
-    print(f'    [{name}] wild bootstrap (FE partialled out): {weights} weights, G with variation={gv}, '
+    print(f'    [{name}] wild bootstrap (FE partialled out): {weights} weights, switchers={n_sw}, g_var={gv}, '
           f'reps={WILD_REPS}, p seed={WILD_SEED}, CI seed={WILD_SEED + 1}: p={p_val:.4f}, '
           f'95% CI [{ci_low:.4f}, {ci_high:.4f}]')
     return {'wild_p': p_val, 'wild_ci_low': ci_low, 'wild_ci_high': ci_high}
@@ -223,7 +223,7 @@ def run_did(name, outcome, dcol, fe_cols, df, wild):
                'n_switchers': len(sw), 'g_var': gv, 'n_clusters': ncl}
         if wild and term == treat:
             row.update(wild_inference(d, dcol, outcome, fe_cols, float(fit.coef()[term]),
-                                      float(fit.se()[term]), name, gv))
+                                      float(fit.se()[term]), name, len(sw), gv))
         rows.append(row)
     return rows
 
@@ -256,11 +256,13 @@ def run_d3(df):
         tag = ' (REFERENCE)' if (label, col) == D3_REF else ''
         print(f'    {label:9s}: {int(m.sum()):6,} dirty rows; {n_sw} switcher clusters{tag}')
     if counts[D3_REF[0]] < 3:
-        sys.exit(f'ERROR [{name}]: the reference bin {D3_REF[0]} has {counts[D3_REF[0]]} switcher clusters '
-                 f'with dirty firms (< 3). The event study is not estimated.')
+        print(f'[SKIP] {name}: the reference bin {D3_REF[0]} has {counts[D3_REF[0]]} switcher clusters '
+              f'with dirty firms (< 3). The event study is not estimated.')
+        return []
     empty = [label for label, _ in D3_BINS if counts[label] == 0]
     if empty:
-        sys.exit(f'ERROR [{name}]: estimated bin(s) with 0 switcher clusters: {empty}. Not estimated.')
+        print(f'[SKIP] {name}: estimated bin(s) with 0 switcher clusters: {empty}. Not estimated.')
+        return []
 
     terms = [f'dirty_x_{col}' for _, col in D3_BINS]
     # g_var for D3: economies whose dirty firms are observed in more than one event-time bin

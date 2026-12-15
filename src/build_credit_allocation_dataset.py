@@ -7,6 +7,9 @@ Outputs (both manufacturing firms only, ISIC division per survey revision):
       Green-module sample: manufacturing firms in analysis_global.parquet (joined on
       firm_id and the normalised label key), with its controls and sbfn_member. Used by C1-C5.
 
+  <out-dir>/isic_revision_by_survey.csv
+      ISIC revision, reason and firm counts for every survey in the core file.
+
   <out-dir>/credit_allocation_all_waves.parquet
       Every country-survey in the core file. Controls from the core file (as in
       src/build_global_dataset.py). Adds ISO3, the SBFN join year from the treatment panel,
@@ -14,9 +17,10 @@ Outputs (both manufacturing firms only, ISIC division per survey revision):
       Used by D1-D5.
 
 Rules:
-  * ISIC revision is detected per survey: any 2-digit division 10-14 -> Rev. 4; any 34-37 ->
-    Rev. 3.1; both or neither -> unknown. Unknown surveys are excluded from the dirty analyses
-    (listed with their division histogram). Manufacturing = 15-37 (Rev. 3.1) or 10-33 (Rev. 4).
+  * ISIC revision is detected per survey by counting firms in revision-specific divisions
+    (REV4_ONLY, REV31_ONLY). Majority rule with a 90% share and at most 5 minority firms; otherwise
+    unknown. Unknown surveys are excluded from the dirty analyses (listed with their division
+    histogram; written to isic_revision_by_survey.csv). Manufacturing = 15-37 (Rev. 3.1) or 10-33 (Rev. 4).
   * Survey year: the mode of the valid a14y values within the survey; the label year if
     a14y is missing. Surveys whose a14y spans more than one year are listed.
   * Country names come from the survey label. They are matched to ISO3 in order:
@@ -189,30 +193,75 @@ def guard_synthetic(data_dir, *paths):
             sys.exit(f'REFUSED: {data_dir} is synthetic test data; will not write {target} inside the repository.')
 
 
+# Diagnostic 2-digit divisions: within the WBES sampling universe (manufacturing, construction,
+# trade, hotels and restaurants, transport, ICT), each occurs in only one ISIC revision.
+# Rev. 4 only: food etc. 10-14 (mining under Rev. 3.1, outside the universe), construction 41-43,
+# trade 46-47, transport 49 and 53, restaurants 56, publishing and film 58-59, travel 79.
+# Rev. 3.1 only: manufacturing 34-37, telecom 64, computing 72.
+# Ambiguous and not used: 15-33, 45, 50-52, 55, 60-63.
+REV4_ONLY = {10, 11, 12, 13, 14, 41, 42, 43, 46, 47, 49, 53, 56, 58, 59, 79}
+REV31_ONLY = {34, 35, 36, 37, 64, 72}
+
+
 def survey_revisions(labels, div):
-    """Detect the ISIC revision of each survey from all its a4a divisions."""
+    """Detect the ISIC revision of each survey from the counts of diagnostic divisions.
+
+    Returns (rev, table): rev maps survey label -> '4' / '3.1' / 'unknown'; table has one row per
+    survey with its reason, firm count and diagnostic counts.
+    """
     tmp = pd.DataFrame({'lab': np.asarray(labels), 'div': np.asarray(div, dtype=float)})
-    rev, hist = {}, {}
+    rev, hist, rows = {}, {}, []
     for lab, g in tmp.groupby('lab', sort=False):
         d = g['div'].dropna()
-        has4 = bool(d.between(10, 14).any())
-        has31 = bool(d.between(34, 37).any())
-        if has4 and not has31:
-            rev[lab] = '4'
-        elif has31 and not has4:
-            rev[lab] = '3.1'
+        n = len(d)
+        n4 = int(d.astype(int).isin(REV4_ONLY).sum())
+        n31 = int(d.astype(int).isin(REV31_ONLY).sum())
+        tot = n4 + n31
+        if n4 > 0 and n31 == 0:
+            r, why = '4', 'only rev4 codes'
+        elif n31 > 0 and n4 == 0:
+            r, why = '3.1', 'only rev3.1 codes'
+        elif n4 > 0 and n31 > 0:
+            if n4 >= 0.9 * tot and n31 <= 5:
+                r, why = '4', f'majority 4 (n4={n4}, n31={n31})'
+                print(f'WARNING: survey {lab!r} classified as Rev. 4 by majority (n4={n4}, n31={n31})')
+            elif n31 >= 0.9 * tot and n4 <= 5:
+                r, why = '3.1', f'majority 3.1 (n31={n31}, n4={n4})'
+                print(f'WARNING: survey {lab!r} classified as Rev. 3.1 by majority (n4={n4}, n31={n31})')
+            else:
+                r, why = 'unknown', f'conflicting (n4={n4}, n31={n31})'
         else:
-            rev[lab] = 'unknown'
+            r, why = 'unknown', 'no diagnostic codes'
+        rev[lab] = r
         hist[lab] = d.astype(int).value_counts().sort_index().to_dict()
+        rows.append({'country_survey_label': lab, 'isic_revision': r, 'reason': why,
+                     'n_firms': n, 'n4_codes': n4, 'n31_codes': n31})
     unknown = [lab for lab in rev if rev[lab] == 'unknown']
-    n4 = sum(1 for v in rev.values() if v == '4')
-    n31 = sum(1 for v in rev.values() if v == '3.1')
-    print(f'\nISIC revision by survey: Rev. 3.1 = {n31}, Rev. 4 = {n4}, unknown = {len(unknown)}')
+    n4_s = sum(1 for v in rev.values() if v == '4')
+    n31_s = sum(1 for v in rev.values() if v == '3.1')
+    print(f'\nISIC revision by survey: Rev. 3.1 = {n31_s}, Rev. 4 = {n4_s}, unknown = {len(unknown)}')
     if unknown:
         print('Surveys of UNKNOWN ISIC revision (excluded from the dirty analyses), with division histograms:')
         for lab in unknown:
             print(f'    {lab!r}: {hist[lab]}')
-    return rev
+    return rev, pd.DataFrame(rows)
+
+
+def warn_unknown_sbfn(rev_table, mapping, panel):
+    """Print unknown-revision surveys whose economy has a join_year (SBFN members)."""
+    iso = dict(zip(mapping['country_name'], mapping['iso3']))
+    jy = panel.set_index('iso3')['join_year']
+    hits = []
+    for lab in rev_table.loc[rev_table['isic_revision'].eq('unknown'), 'country_survey_label']:
+        iso3 = iso.get(parse_label(lab)[0])
+        if isinstance(iso3, str) and iso3 in jy.index and pd.notna(jy[iso3]):
+            hits.append((lab, iso3, int(jy[iso3])))
+    if hits:
+        print(f'WARNING: {len(hits)} unknown-revision survey(s) belong to SBFN economies; their exclusion '
+              f'affects switcher identification:')
+        for lab, iso3, y in hits:
+            print(f'    {lab!r} ({iso3}, join_year {y})')
+    return hits
 
 
 def survey_year_table(labels, a14y):
@@ -333,6 +382,7 @@ def build_all_waves(mfg, mapping, panel, survey_year):
     out['sbfn_active'] = (out['join_year'] < out['survey_year']).astype(float)
     out.loc[out['join_year'].isna(), 'sbfn_active'] = 0.0
     out.loc[no_iso, 'sbfn_active'] = np.nan
+    out.loc[out['survey_year'].isna(), 'sbfn_active'] = np.nan
     out['event_time'] = out['survey_year'] - out['join_year']
     surveys = out.drop_duplicates('country_survey_label')
     print(f'[all waves] surveys: {len(surveys)}; with sbfn_active=1: '
@@ -376,9 +426,10 @@ def main():
         sys.exit(f'Core file not found: {core_path}. Run src/check_wbes_variables.py for details.')
     restricted_path = out_dir / 'credit_allocation_global.parquet'
     allw_path = out_dir / 'credit_allocation_all_waves.parquet'
+    revision_path = out_dir / 'isic_revision_by_survey.csv'
     mapping_path = data_dir / 'core_country_iso_mapping.csv'
     unmatched_path = data_dir / 'core_unmatched_names.txt'
-    guard_synthetic(data_dir, out_dir, mapping_path, unmatched_path)
+    guard_synthetic(data_dir, out_dir, mapping_path, unmatched_path, revision_path)
 
     varnames = read_core_header(core_path)
     missing = [v for v in REQUIRED_CORE if v not in varnames]
@@ -395,7 +446,7 @@ def main():
 
     # --- ISIC division and per-survey revision ---
     div_all = isic_division(core['a4a'])
-    rev = survey_revisions(labels.to_numpy(), div_all.to_numpy())
+    rev, rev_table = survey_revisions(labels.to_numpy(), div_all.to_numpy())
     survey_year = survey_year_table(labels.to_numpy(), core['a14y'].to_numpy() if 'a14y' in core else
                                     np.full(len(core), np.nan))
 
@@ -462,10 +513,15 @@ def main():
 
     # --- All-waves output ---
     allw = build_all_waves(mfg, mapping, panel, survey_year)
+    warn_unknown_sbfn(rev_table, mapping, panel)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     mapping.to_csv(mapping_path, index=False)
     print(f'Wrote {mapping_path}')
+    rev_table.to_csv(revision_path, index=False)
+    unk_rows = int(labels.map(rev).eq('unknown').sum())
+    print(f'Wrote {revision_path}; unknown-revision surveys: {int(rev_table["isic_revision"].eq("unknown").sum())}, '
+          f'firm-rows in them (core file, excluded from both outputs): {unk_rows:,}')
     restricted.to_parquet(restricted_path, index=False)
     print(f'Saved {restricted_path} with shape {restricted.shape}')
     allw.to_parquet(allw_path, index=False)
