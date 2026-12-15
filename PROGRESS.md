@@ -42,6 +42,24 @@ not the increment over the literature.
 
 ### Chosen 2026-12-15: option 3, strengthen the substance
 
+**Analysis code written 2026-12-15, pending independent review; not yet run on real data.**
+`src/check_wbes_variables.py` (run first on the downloaded files: confirms the variables exist),
+`src/build_credit_allocation_dataset.py`, `src/analysis_sbfn_stage.py` (S1-S4),
+`src/analysis_supervision.py` (B1-B2), `src/analysis_credit_allocation.py` (C1-C5, D1-D5),
+`data/dirty_industry_isic.csv` (Mani and Wheeler 1998 dirty industries mapped to ISIC Rev. 3.1
+divisions 21, 24, 26, 27; variant adds 23). Smoke-tested end to end only on synthetic data
+(`python3 tests/make_synthetic_wbes.py --smoke`, which writes to a temporary directory, never to
+data/); those coefficients mean nothing.
+
+**Design upgrade for the credit-allocation test (D1-D5).** Bank credit (k8) is asked in every
+WBES wave, not only the Green Economy waves, so the credit-allocation test uses all 2006-2026
+waves in the standardized core file. D2 adds country x dirty-sector fixed effects, so the
+dirty-versus-clean credit gap is compared within the same economy before and after it joins
+SBFN: a firm-level triple difference, i.e. the counterfactual the JDE editors found missing.
+D3 is the matching event study (adoption year its own bin, -1 reference) to check pre-trends.
+With few economies surveyed both before and after adoption, inference uses a wild cluster
+bootstrap. Whether there are enough such economies is unknown until the data arrive.
+
 Three new analyses, each answering a stated weakness rather than reframing it:
 
 1. **Graded SBFN progression (dose-response).** Replace the binary member indicator with the
