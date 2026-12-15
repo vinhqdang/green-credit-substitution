@@ -72,7 +72,7 @@ WBES terms forbid redistribution, so these must never be committed (already giti
 Work that does not need the microdata (SBFN stage coding, BRSS indices, the dirty-industry
 mapping) started 2026-12-15.
 
-**Built 2026-12-15, pending independent review (do not use in regressions until reviewed):**
+**Built 2026-12-15; independently reviewed and fixed the same day (see 'Review outcome' below):**
 
 - `data/sbfn_stage_global.csv` (61 global-sample members), from `src/build_sbfn_stage.py`.
   Ordinal 1 Commitment, 2 Formulating (Preparation); 3 Developing, 4 Advancing
@@ -98,6 +98,23 @@ mapping) started 2026-12-15.
   adopters (Egypt, Mongolia) are not in the BRSS, so a primary-sample H3 test on BRSS rests on
   six adopters; the global sample is where this measure has power.
 - Both ported scripts reproduce the agents' CSVs byte for byte.
+
+**Review outcome (2026-12-15).** An independent reviewer re-read both source figures as page
+images and recomputed every BRSS index from the workbook.
+- SBFN stages: all 61 rows correct, no coding errors. Added a conservative variant
+  (`stage_*_conservative`) that uses only reports published before 1 January of the survey year,
+  because the 2024 Brief appeared in April 2024: 46 rows non-blank; 14 of the 18 survey-2024 rows
+  differ from the main coding (9 blank, 5 one stage lower). Use it as a robustness check.
+  `page` renamed `pdf_page`, `printed_page` added.
+- BRSS fixes applied: values now floats (the old `int()` dropped legitimate half-points, e.g.
+  Ireland 8.5, Tunisia 12.5); the auditor component is now 'any of 5.5a-c' (remove, prosecute or
+  black-list the auditor), matching BCL's wording, with the old prosecute-only version kept as
+  `osp_auditor_prosecute_only` (78 jurisdictions differ); multi-authority answers keep the
+  maximum, with a minimum-rule variant `osp_min_authority` (32 differ); an entirely unanswered
+  X-marked block, and 'Not applicable' or 'Do not know', are now missing rather than 0, while
+  blank authority-coded (11.8) and Yes/No items stay missing; Curaçao given CUW, Euro Area row
+  dropped (160 jurisdictions). Coverage of all three indices: global 114 of 162, primary 39 of 47.
+- Re-running both scripts from scratch reproduces the committed CSVs exactly.
 
 ## Status (superseded above): JDE submission returned for corrections (2026-10-06), to be resubmitted
 
