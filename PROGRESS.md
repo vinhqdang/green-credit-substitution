@@ -72,6 +72,33 @@ WBES terms forbid redistribution, so these must never be committed (already giti
 Work that does not need the microdata (SBFN stage coding, BRSS indices, the dirty-industry
 mapping) started 2026-12-15.
 
+**Built 2026-12-15, pending independent review (do not use in regressions until reviewed):**
+
+- `data/sbfn_stage_global.csv` (61 global-sample members), from `src/build_sbfn_stage.py`.
+  Ordinal 1 Commitment, 2 Formulating (Preparation); 3 Developing, 4 Advancing
+  (Implementation); 5 Consolidating, 6 Mainstreaming (Maturing). 58 coded, 3 blank (Albania2025,
+  Angola2024, Papua New Guinea2024). Sources: the 2021 overall matrix (as reproduced in the
+  Ghana country progress report, Figure 1) for 2022-2023 surveys, and the 2024 Global Progress
+  Brief (Figure 3, data to February 2024) for 2024-2026 surveys; the 2025 report gives only
+  counts by stage, no names. Caveat: stages can be 1.5-2.5 years older than the survey.
+- **Problem found in the submitted paper:** Supplementary Table S7 (and the matching sentence in
+  Section 2 about Jordan and the Kyrgyz Republic being at 'Commitment' and Georgia and Türkiye
+  'Developing') mixes overall and pillar-level stages. Against the 2021 overall matrix, Egypt,
+  Jordan, Kyrgyz Republic, Georgia, Türkiye, Peru and the Philippines differ. The regressions
+  never used these labels (they use the binary indicator), but the text and Table S7 must be
+  recoded consistently before the next submission.
+- `data/brss_supervision.csv` and `data/brss_supervision_by_survey.csv`, from
+  `src/build_brss_supervision.py` (scripts in `src/brss/`) and the public workbook committed at
+  `data/external/brss_2019_public_release_2021-04-26.xlsx` (World Bank, CC BY 4.0). Three
+  indices **constructed** with Barth-Caprio-Levine definitions mapped onto the renumbered 2019
+  questionnaire: official supervisory power (0-14), supervisory independence (0-3), prompt
+  corrective power (0-6). The World Bank publishes no composite, so the item mapping is ours and
+  is the main thing under review. Values describe 2016 and are applied to every survey year.
+  Coverage, all three indices: global 115 of 162, primary 39 of 47. Two primary-sample SBFN
+  adopters (Egypt, Mongolia) are not in the BRSS, so a primary-sample H3 test on BRSS rests on
+  six adopters; the global sample is where this measure has power.
+- Both ported scripts reproduce the agents' CSVs byte for byte.
+
 ## Status (superseded above): JDE submission returned for corrections (2026-10-06), to be resubmitted
 
 **2026-10-06: the JDE editorial office unsubmitted the manuscript** (portal record 261419443)

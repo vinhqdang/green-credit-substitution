@@ -1,0 +1,210 @@
+sample,country_survey_label,iso3,survey_year,osp_official_supervisory_power,independence_supervisory_authority,pcp_prompt_corrective_power,notes
+global,Afghanistan2025,AFG,2025,,,,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+global,Albania2025,ALB,2025,12,3,0,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Angola2024,AGO,2024,,2,,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. OSP blank (missing items: 12.5) PCP blank (missing items: 12.5)
+global,Antigua and Barbuda2025,ATG,2025,14,0,6,"Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Agency reported is the national Financial Services Regulatory Commission, not the ECCB; coded as reported."
+global,Argentina2026,ARG,2026,8,2,3,Sample year 2026 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Armenia2024,ARM,2024,9,2,6,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Australia2025,AUS,2025,13,3,0,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Austria2025,AUT,2025,10,3,6,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Azerbaijan2024,AZE,2024,9,2,6,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Bahrain2024,BHR,2024,12,2,6,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Barbados2023,BRB,2023,,,,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+global,Belgium2025,BEL,2025,10,3,6,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Belize2025,BLZ,2025,11,1,3,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Benin2024,BEN,2024,9,2,0,"Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. BRSS reports the regional supervisor (BCEAO / WAEMU Banking Commission) for this member; values are the regional answer and are identical across all eight WAEMU members, so they are not independent country observations."
+global,Bhutan2024,BTN,2024,,2,3,"Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. OSP blank (missing items: 11.8a, 11.8b, 11.8c)"
+global,Bolivia2025,BOL,2025,9,1,4,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Bosnia and Herzegovina2023,BIH,2023,13,3,0,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Botswana2023,BWA,2023,12,2,6,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Brazil2025,BRA,2025,14,2,5,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Brunei Darussalam2025,BRN,2025,,,,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+global,Bulgaria2023,BGR,2023,12,3,6,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,BurkinaFaso2024,BFA,2024,9,2,0,"Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. BRSS reports the regional supervisor (BCEAO / WAEMU Banking Commission) for this member; values are the regional answer and are identical across all eight WAEMU members, so they are not independent country observations."
+global,Burundi2025,BDI,2025,13,2,0,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Cabo Verde2024,CPV,2024,12,2,6,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Cambodia2023,KHM,2023,,,,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+global,Cameroon2024,CMR,2024,,,,"Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: CEMAC member; supervised by the regional COBAC, which is absent from the BRSS 2019 roster. No values copied."
+global,Canada2024,CAN,2024,12,3,6,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Central African Republic2023,CAF,2023,,,,"Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: CEMAC member; supervised by the regional COBAC, which is absent from the BRSS 2019 roster. No values copied."
+global,Chad2023,TCD,2023,,,,"Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: CEMAC member; supervised by the regional COBAC, which is absent from the BRSS 2019 roster. No values copied."
+global,Chile2025,CHL,2025,11,1,6,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,China2024,CHN,2024,9,,3,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. independence blank (missing items: 12.9/12.9.1)
+global,Colombia2023,COL,2023,14,2,6,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Comoros2025,COM,2025,,,,"Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. OSP blank (missing items: 12.5, 10.7b, 11.1f, 11.1j, 11.1k, 11.8a, 11.8b, 11.8c) independence blank (missing items: 12.6c, 12.12, 12.9/12.9.1) PCP blank"
+global,Congo2024,COG,2024,,,,"Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: CEMAC member; supervised by the regional COBAC, which is absent from the BRSS 2019 roster. No values copied."
+global,Costa Rica2023,CRI,2023,8,1,1,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Croatia2023,HRV,2023,13,3,6,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Cyprus2024,CYP,2024,6,2,0,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Czechia2025,CZE,2025,12,2,0,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,CÃ´te d'Ivoire2023,CIV,2023,9,2,0,"Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. BRSS reports the regional supervisor (BCEAO / WAEMU Banking Commission) for this member; values are the regional answer and are identical across all eight WAEMU members, so they are not independent country observations."
+global,DRC2024,COD,2024,,,,"Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. OSP blank (missing items: 5.11, 12.5, 10.7b, 11.1f, 11.1j, 11.1k, 11.8a, 11.8b, 11.8c) independence blank (missing items: 12.6c, 12.12, 12.9/12.9.1) PCP blank"
+global,Denmark2025,DNK,2025,,2,,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. OSP blank (missing items: 12.5) PCP blank
+global,Djibouti2025,DJI,2025,14,,6,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. independence blank (missing items: 12.12)
+global,Dominican Republic2025,DOM,2025,12,0,6,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Ecuador2024,ECU,2024,12,1,5,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Egypt2025,EGY,2025,,,,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+global,ElSalvador2023,SLV,2023,13,2,4,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Equatorial Guinea2024,GNQ,2024,,,,"Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: CEMAC member; supervised by the regional COBAC, which is absent from the BRSS 2019 roster. No values copied."
+global,Estonia2023,EST,2023,11,,0,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. independence blank (missing items: 12.12)
+global,Eswatini2024,SWZ,2024,,,,"Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. OSP blank (missing items: 12.5, 10.7b, 11.1f, 11.1j, 11.1k, 11.8a, 11.8b, 11.8c) independence blank (missing items: 12.6c, 12.12, 12.9/12.9.1) PCP blank"
+global,Ethiopia2025,ETH,2025,,,,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+global,Federal Republic of Somalia2025,SOM,2025,,,,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+global,Fiji2025,FJI,2025,7,1,0,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Finland2025,FIN,2025,11,2,5,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,France2025,FRA,2025,12,3,5,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Gabon2025,GAB,2025,,,,"Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: CEMAC member; supervised by the regional COBAC, which is absent from the BRSS 2019 roster. No values copied."
+global,Gambia2023,GMB,2023,13,1,5,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Georgia2023,GEO,2023,12,3,6,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Germany2025,DEU,2025,10,1,5,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Ghana2023,GHA,2023,11,2,6,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Greece2023,GRC,2023,10,3,0,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Grenada2025,GRD,2025,,,,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: ECCB member; ECCB is a regional supervisor and the country is absent from the BRSS 2019 roster. No values copied.
+global,Guatemala2025,GTM,2025,3,1,3,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Guinea-Bissau2025,GNB,2025,9,2,0,"Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. BRSS reports the regional supervisor (BCEAO / WAEMU Banking Commission) for this member; values are the regional answer and are identical across all eight WAEMU members, so they are not independent country observations."
+global,Guinea2025,GIN,2025,,,,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+global,Hong Kong SAR China2023,HKG,2023,,3,5,"Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Hong Kong reported as the Hong Kong Monetary Authority. OSP blank (missing items: 11.8b, 11.8c)"
+global,Hungary2023,HUN,2023,12,3,6,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Iceland2024,ISL,2024,12,1,6,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,India2025,IND,2025,12,2,6,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Ireland2024,IRL,2024,8,3,0,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Israel2024,ISR,2024,9,2,0,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Italy2024,ITA,2024,12,2,6,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Jamaica2024,JAM,2024,13,1,6,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Jamaica appears only in the 2021-04-26 revision; absent from the 2019-11-04 release.
+global,Japan2025,JPN,2025,12,2,6,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Jordan2024,JOR,2024,13,1,6,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Kazakhstan2024,KAZ,2024,,,,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+global,Kenya2025,KEN,2025,13,3,6,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Kiribati2025,KIR,2025,,,,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+global,Korea Republic2024,KOR,2024,13,0,6,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Kosovo2025,XKX,2025,14,3,6,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Kosovo is a separate BRSS jurisdiction (Central Bank of the Republic of Kosovo); coded as reported.
+global,Kuwait2025,KWT,2025,10,2,6,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Kyrgyz Republic2023,KGZ,2023,13,3,6,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Lao PDR2024,LAO,2024,,,,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+global,Latvia2024,LVA,2024,11,3,5,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Lesotho2023,LSO,2023,,2,6,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. OSP blank (missing items: 11.8b)
+global,Liberia2025,LBR,2025,13,,6,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. independence blank (missing items: 12.12)
+global,Lithuania2025,LTU,2025,11,2,0,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Luxembourg2026,LUX,2026,11,2,0,Sample year 2026 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Malawi2025,MWI,2025,11,,6,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. independence blank (missing items: 12.12)
+global,Malaysia2024,MYS,2024,13,3,0,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Maldives2025,MDV,2025,13,3,6,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Mali2024,MLI,2024,9,2,0,"Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. BRSS reports the regional supervisor (BCEAO / WAEMU Banking Commission) for this member; values are the regional answer and are identical across all eight WAEMU members, so they are not independent country observations."
+global,Malta2024,MLT,2024,13,1,,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. PCP blank
+global,Mauritania2025,MRT,2025,,1,6,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. OSP blank (missing items: 11.8b)
+global,Mauritius2023,MUS,2023,8,3,4,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Mexico2023,MEX,2023,11,1,6,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Moldova2024,MDA,2024,13,3,6,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Mongolia2025,MNG,2025,,,,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+global,Montenegro2023,MNE,2023,13,3,6,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Morocco2023,MAR,2023,10,2,4,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Mozambique2025,MOZ,2025,9,2,4,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Namibia2024,NAM,2024,10,1,6,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Nepal2023,NPL,2023,12,3,5,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Netherlands2025,NLD,2025,8,2,0,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,New Zealand2023,NZL,2023,3,3,2,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Niger2025,NER,2025,9,2,0,"Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. BRSS reports the regional supervisor (BCEAO / WAEMU Banking Commission) for this member; values are the regional answer and are identical across all eight WAEMU members, so they are not independent country observations."
+global,Nigeria2025,NGA,2025,12,2,6,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,North Macedonia2023,MKD,2023,14,3,6,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Norway2025,NOR,2025,7,2,5,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Oman2026,OMN,2026,12,1,6,Sample year 2026 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Pakistan2022,PAK,2022,13,2,0,Sample year 2022 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Panama2025,PAN,2025,14,1,6,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Papua New Guinea2024,PNG,2024,11,1,0,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Paraguay2023,PRY,2023,7,2,3,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Peru2023,PER,2023,14,2,6,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Philippines2023,PHL,2023,12,3,6,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Poland2025,POL,2025,10,2,5,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Portugal2023,PRT,2023,14,3,6,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Qatar2025,QAT,2025,13,,6,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. independence blank (missing items: 12.9/12.9.1)
+global,Romania2023,ROU,2023,7,3,6,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Rwanda2023,RWA,2023,13,,6,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. independence blank (missing items: 12.9/12.9.1)
+global,Samoa2023,WSM,2023,8,2,5,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Sao Tome and Principe2025,STP,2025,9,2,5,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,SaudiArabia2025,SAU,2025,14,1,6,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Senegal2024,SEN,2024,9,2,0,"Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. BRSS reports the regional supervisor (BCEAO / WAEMU Banking Commission) for this member; values are the regional answer and are identical across all eight WAEMU members, so they are not independent country observations."
+global,Serbia2024,SRB,2024,13,3,6,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Seychelles2023,SYC,2023,11,2,5,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Sierra Leone2023,SLE,2023,,,,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+global,Singapore2023,SGP,2023,11,1,0,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Slovak Republic2023,SVK,2023,10,3,6,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Slovenia2024,SVN,2024,9,2,2,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Solomon Islands2025,SLB,2025,,,,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+global,South Sudan2024,SSD,2024,,,,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+global,Spain2024,ESP,2024,12,3,6,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,SriLanka2025,LKA,2025,9,3,5,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,St. Lucia2025,LCA,2025,,,,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: ECCB member; ECCB is a regional supervisor and the country is absent from the BRSS 2019 roster. No values copied.
+global,St. Vincent and the Grenadines2025,VCT,2025,,,,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: ECCB member; ECCB is a regional supervisor and the country is absent from the BRSS 2019 roster. No values copied.
+global,Suriname2025,SUR,2025,13,1,0,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Sweden2024,SWE,2024,13,2,0,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Switzerland2025,CHE,2025,13,3,6,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Taiwan China2024,TWN,2024,14,1,6,"Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Taiwan is reported as 'Taiwan, China' (Financial Supervisory Commission); coded as reported."
+global,Tajikistan2024,TJK,2024,13,3,6,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Tanzania2023,TZA,2023,13,3,6,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Thailand2025,THA,2025,13,2,6,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Timor-Leste2021,TLS,2021,,,,Sample year 2021 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+global,Togo2023,TGO,2023,9,2,0,"Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. BRSS reports the regional supervisor (BCEAO / WAEMU Banking Commission) for this member; values are the regional answer and are identical across all eight WAEMU members, so they are not independent country observations."
+global,Tonga2024,TON,2024,11,2,5,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Trinidad and Tobago2025,TTO,2025,11,2,4,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Tunisia2024,TUN,2024,12,3,6,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Turkiye2024,TUR,2024,11,2,6,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Turkmenistan2024,TKM,2024,,,,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+global,Uganda2025,UGA,2025,13,2,6,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,United Kingdom2024,GBR,2024,11,3,0,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,United States2024,USA,2024,12,,6,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. independence blank (missing items: 12.9/12.9.1)
+global,Uruguay2024,URY,2024,11,3,6,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Uzbekistan2024,UZB,2024,,,,Sample year 2024 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+global,Vanuatu2023,VUT,2023,10,2,6,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Viet Nam2023,VNM,2023,,1,6,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. OSP blank (missing items: 5.11)
+global,West Bank And Gaza2023,PSE,2023,14,3,6,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. West Bank and Gaza reported by the Palestine Monetary Authority; coded as reported.
+global,Zambia2025,ZMB,2025,,,,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+global,Zimbabwe2025,ZWE,2025,10,2,6,Sample year 2025 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Bangladesh2022,BGD,2022,8,3,1,Sample year 2022 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+global,Indonesia2023,IDN,2023,12,2,6,Sample year 2023 from global_sbfn.csv; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Albania2019,ALB,2019,12,3,0,Name 'Albania' mapped to ISO3 ALB. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Armenia2020,ARM,2020,9,2,6,Name 'Armenia' mapped to ISO3 ARM. Sample year 2020 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Azerbaijan2019,AZE,2019,9,2,6,Name 'Azerbaijan' mapped to ISO3 AZE. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Bangladesh2022,BGD,2022,8,3,1,Name 'Bangladesh' mapped to ISO3 BGD. Sample year 2022 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Belarus2018,BLR,2018,,2,0,Name 'Belarus' mapped to ISO3 BLR. Sample year 2018 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment. OSP blank (missing items: 11.8b)
+primary,Bosnia and Herzegovina2019,BIH,2019,13,3,0,Name 'Bosnia and Herzegovina' mapped to ISO3 BIH. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Bulgaria2019,BGR,2019,12,3,6,Name 'Bulgaria' mapped to ISO3 BGR. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Croatia2019,HRV,2019,13,3,6,Name 'Croatia' mapped to ISO3 HRV. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Cyprus2019,CYP,2019,6,2,0,Name 'Cyprus' mapped to ISO3 CYP. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Czechia2019,CZE,2019,12,2,0,Name 'Czechia' mapped to ISO3 CZE. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Egypt2020,EGY,2020,,,,Name 'Egypt' mapped to ISO3 EGY. Sample year 2020 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+primary,Estonia2019,EST,2019,11,,0,Name 'Estonia' mapped to ISO3 EST. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment. independence blank (missing items: 12.12)
+primary,Georgia2019,GEO,2019,12,3,6,Name 'Georgia' mapped to ISO3 GEO. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Greece2018,GRC,2018,10,3,0,Name 'Greece' mapped to ISO3 GRC. Sample year 2018 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Hungary2019,HUN,2019,12,3,6,Name 'Hungary' mapped to ISO3 HUN. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,India2022,IND,2022,12,2,6,Name 'India' mapped to ISO3 IND. Sample year 2022 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Indonesia2023,IDN,2023,12,2,6,Name 'Indonesia' mapped to ISO3 IDN. Sample year 2023 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Italy2019,ITA,2019,12,2,6,Name 'Italy' mapped to ISO3 ITA. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Jordan2019,JOR,2019,13,1,6,Name 'Jordan' mapped to ISO3 JOR. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Kazakhstan2019,KAZ,2019,,,,Name 'Kazakhstan' mapped to ISO3 KAZ. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+primary,Kosovo2019,XKX,2019,14,3,6,Name 'Kosovo' mapped to ISO3 XKX. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment. Kosovo is a separate BRSS jurisdiction (Central Bank of the Republic of Kosovo); coded as reported.
+primary,Kyrgyz Republic2019,KGZ,2019,13,3,6,Name 'Kyrgyz Republic' mapped to ISO3 KGZ. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Latvia2019,LVA,2019,11,3,5,Name 'Latvia' mapped to ISO3 LVA. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Lebanon2019,LBN,2019,6,1,4,Name 'Lebanon' mapped to ISO3 LBN. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Lithuania2019,LTU,2019,11,2,0,Name 'Lithuania' mapped to ISO3 LTU. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Malta2019,MLT,2019,13,1,,Name 'Malta' mapped to ISO3 MLT. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment. PCP blank
+primary,Moldova2019,MDA,2019,13,3,6,Name 'Moldova' mapped to ISO3 MDA. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Mongolia2019,MNG,2019,,,,Name 'Mongolia' mapped to ISO3 MNG. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+primary,Montenegro2019,MNE,2019,13,3,6,Name 'Montenegro' mapped to ISO3 MNE. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Morocco2019,MAR,2019,10,2,4,Name 'Morocco' mapped to ISO3 MAR. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,North Macedonia2019,MKD,2019,14,3,6,Name 'North Macedonia' mapped to ISO3 MKD. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Peru2023,PER,2023,14,2,6,Name 'Peru' mapped to ISO3 PER. Sample year 2023 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Philippines2023,PHL,2023,12,3,6,Name 'Philippines' mapped to ISO3 PHL. Sample year 2023 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Poland2019,POL,2019,10,2,5,Name 'Poland' mapped to ISO3 POL. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Portugal2019,PRT,2019,14,3,6,Name 'Portugal' mapped to ISO3 PRT. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Romania2019,ROU,2019,7,3,6,Name 'Romania' mapped to ISO3 ROU. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Russia2019,RUS,2019,11,3,6,Name 'Russia' mapped to ISO3 RUS. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Serbia2019,SRB,2019,13,3,6,Name 'Serbia' mapped to ISO3 SRB. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Slovak Republic2019,SVK,2019,10,3,6,Name 'Slovak Republic' mapped to ISO3 SVK. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Slovenia2019,SVN,2019,9,2,2,Name 'Slovenia' mapped to ISO3 SVN. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Tajikistan2019,TJK,2019,13,3,6,Name 'Tajikistan' mapped to ISO3 TJK. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Timor-Leste2021,TLS,2021,,,,Name 'Timor-Leste' mapped to ISO3 TLS. Sample year 2021 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+primary,Tunisia2020,TUN,2020,12,3,6,Name 'Tunisia' mapped to ISO3 TUN. Sample year 2020 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Türkiye2019,TUR,2019,11,2,6,Name 'Türkiye' mapped to ISO3 TUR. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Ukraine2019,UKR,2019,10,3,4,Name 'Ukraine' mapped to ISO3 UKR. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment.
+primary,Uzbekistan2019,UZB,2019,,,,Name 'Uzbekistan' mapped to ISO3 UZB. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment. Not covered: jurisdiction absent from the BRSS 2019 roster.
+primary,West Bank And Gaza2019,PSE,2019,14,3,6,Name 'West Bank And Gaza' mapped to ISO3 PSE. Sample year 2019 from appendix_a file; BRSS 2019 values (as of 2016) applied without year adjustment. West Bank and Gaza reported by the Palestine Monetary Authority; coded as reported.
