@@ -6,7 +6,41 @@ session tied to the RMIT account/affiliation, not BUV. Flagging here so this can
 e.g. to check whether anything needs reconciling against RMIT's own AI-use or institutional
 policies before submission, given the paper's corresponding author is listed under BUV.
 
-## Status: JDE submission returned for corrections (2026-10-06), to be resubmitted
+## Status: desk-rejected four times; next target not yet decided (2026-12-15)
+
+**Rejection 4 -- Journal of Development Effectiveness (2026-12-14).** Resubmitted after the
+2026-10-06 administrative return, then desk-rejected without review. Stated reason: the topic is
+relevant, but 'its overall focus and contribution would be better suited to a more general or
+specialised economics journal', and the paper 'does not sufficiently engage with the specific
+scope and readership of JDEFF, which focuses on research examining the effectiveness and impact
+of development interventions'.
+
+| # | Journal | Date | Reason given |
+|---|---|---|---|
+| 1 | Economic Systems | 2026-09 | Two prose errors on identification (since fixed); construct validity; interpretation outruns evidence |
+| 2 | Borsa Istanbul Review | 2026-09 | Form letter, capacity |
+| 3 | Environment and Development Economics | 2026-10-01 | Contribution insufficient relative to the existing literature |
+| 4 | Journal of Development Effectiveness | 2026-12-14 | Outside scope: not an impact evaluation of a development intervention |
+
+**Reading.** The JDE framing as a policy evaluation did not persuade an impact-evaluation
+journal, most likely because the firm-level design has no counterfactual for SBFN adoption; only
+the country-level event study is an evaluation design in that journal's sense. The editors
+pointed back to general or specialised economics journals. EDE's objection (thin contribution)
+has not been addressed by any change made since: retargeting and reframing alter presentation,
+not the increment over the literature.
+
+**Options (not yet agreed with the authors):**
+1. A lower-bar, no-fee specialised economics journal with firm-level WBES precedent: Review of
+   Development Economics (Wiley, hybrid; has published an Enterprise Surveys low-carbon-transition
+   paper). Revert to the economics framing of the EDE version (precision of the null), not the
+   JDE evaluation framing. Verify RDE's submission fee and length limit before preparing files.
+2. Other no-fee options from the 2026-09-09 shortlist: Emerging Markets Finance and Trade,
+   Business Strategy and the Environment, Journal of Environmental Management, Energy Policy.
+3. Strengthen the substance before another submission (graded SBFN stage instead of a binary
+   indicator, a supervision-specific capacity measure, or an extensive-margin test of who obtains
+   credit). Needs the WBES microdata, which is not in this repository.
+
+## Status (superseded above): JDE submission returned for corrections (2026-10-06), to be resubmitted
 
 **2026-10-06: the JDE editorial office unsubmitted the manuscript** (portal record 261419443)
 for two administrative defects, so it is NOT under review and the note below saying 'awaiting
