@@ -81,12 +81,19 @@ mapping) started 2026-12-15.
   Ghana country progress report, Figure 1) for 2022-2023 surveys, and the 2024 Global Progress
   Brief (Figure 3, data to February 2024) for 2024-2026 surveys; the 2025 report gives only
   counts by stage, no names. Caveat: stages can be 1.5-2.5 years older than the survey.
-- **Problem found in the submitted paper:** Supplementary Table S7 (and the matching sentence in
-  Section 2 about Jordan and the Kyrgyz Republic being at 'Commitment' and Georgia and Türkiye
-  'Developing') mixes overall and pillar-level stages. Against the 2021 overall matrix, Egypt,
-  Jordan, Kyrgyz Republic, Georgia, Türkiye, Peru and the Philippines differ. The regressions
-  never used these labels (they use the binary indicator), but the text and Table S7 must be
-  recoded consistently before the next submission.
+- **Table S7 errors (corrected 2026-12-15).** A first comparison against the 2021 matrix wrongly
+  suggested seven economies were miscoded; that matrix post-dates the 2019-2020 surveys. Recoding
+  against the report in force at each survey (`src/build_sbfn_stage_primary.py` ->
+  `data/sbfn_stage_primary.csv`; 2018 and 2019 SBFN reports plus the 2021 matrix) confirms
+  Egypt, Georgia, Jordan, Kyrgyz Republic, Mongolia, Morocco and Türkiye as originally coded, and
+  the Section 2 sentence about them is correct. The real errors are three rows: Peru 2023 and
+  Philippines 2023 are Developing, not Advancing (the old table took a pillar-level stage), and
+  Tunisia 2020, labelled 'Unverified', is Commitment but only from the later 2021 matrix
+  (after_survey=1). Fix Table S7 before the next submission. The regressions used the binary
+  indicator, so no estimate changes. Caveats: the 2018 report uses a different five-level
+  framework of which only 'Initiating' maps explicitly (to Commitment), so conservative-rule
+  values for Georgia and Jordan rest on that single label; 'First Movers' in the 2019 report is
+  mapped to 5 by position but affects no row.
 - `data/brss_supervision.csv` and `data/brss_supervision_by_survey.csv`, from
   `src/build_brss_supervision.py` (scripts in `src/brss/`) and the public workbook committed at
   `data/external/brss_2019_public_release_2021-04-26.xlsx` (World Bank, CC BY 4.0). Three
