@@ -1,24 +1,31 @@
 """
 Build the manufacturing credit-allocation datasets from the standardized core file.
 
-Two outputs, both manufacturing firms only (ISIC Rev. 3.1 divisions 15-37 via a4a):
+Outputs (both manufacturing firms only, ISIC division per survey revision):
 
   <out-dir>/credit_allocation_global.parquet
-      Green-module sample: manufacturing firms in analysis_global.parquet, with its
-      controls and sbfn_member. Used by C1-C5 (unchanged).
+      Green-module sample: manufacturing firms in analysis_global.parquet (joined on
+      firm_id and the normalised label key), with its controls and sbfn_member. Used by C1-C5.
 
   <out-dir>/credit_allocation_all_waves.parquet
-      All country-years in the core file (about 471 economy-surveys, 2006-2026). Controls
-      are built from the core file as in src/build_global_dataset.py. Adds the ISO3 code,
-      the SBFN join year from the treatment panel, sbfn_active (join_year < survey_year,
-      strictly before) and event_time = survey_year - join_year. Used by D1-D5.
+      Every country-survey in the core file. Controls from the core file (as in
+      src/build_global_dataset.py). Adds ISO3, the SBFN join year from the treatment panel,
+      sbfn_active (join_year < survey_year, strict ex-ante rule) and event_time.
+      Used by D1-D5.
 
-Country mapping (name parsed from the core label; then matched in this order):
-  1. data/global_country_iso_mapping.csv (country_name)
-  2. data/macro_country_treatment_panel.csv (name)
-  3. MANUAL_OVERRIDES below (known WBES spellings)
-  4. otherwise unmatched: printed, and left blank (not guessed).
-The mapping is written to <data-dir>/core_country_iso_mapping.csv.
+Rules:
+  * ISIC revision is detected per survey: any 2-digit division 10-14 -> Rev. 4; any 34-37 ->
+    Rev. 3.1; both or neither -> unknown. Unknown surveys are excluded from the dirty analyses
+    (listed with their division histogram). Manufacturing = 15-37 (Rev. 3.1) or 10-33 (Rev. 4).
+  * Survey year: the mode of the valid a14y values within the survey; the label year if
+    a14y is missing. Surveys whose a14y spans more than one year are listed.
+  * Country names come from the survey label. They are matched to ISO3 in order:
+    global_country_iso_mapping.csv, treatment panel name, MANUAL_OVERRIDES. Any name
+    still unmatched STOPS the build (exit 2) unless --allow-unmatched is given, which writes
+    the list to <data-dir>/core_unmatched_names.txt and continues.
+  * Survey labels are joined across files on label_key (normalised), never on the raw label.
+    firm_id is kept as a string.
+  * Refuses to write inside the repository when --data-dir is synthetic test data.
 
 Usage (from the repository root):
     python src/build_credit_allocation_dataset.py
@@ -35,31 +42,65 @@ import numpy as np
 import pandas as pd
 from pandas.io.stata import StataReader
 
+REPO = Path(__file__).resolve().parents[1]
+SYNTHETIC_MARKER = 'SYNTHETIC_DATA_README.txt'
 DEFAULT_CORE = ('raw_data/cross_economy/standardized_core/'
                 'New_Comprehensive_July_28_2026.dta')
 
 REQUIRED_CORE = ['country', 'idstd', 'a4a', 'k8', 'k16']
-# Controls copied from the core file (as in src/build_global_dataset.py).
 CONTROL_CORE = ['a14y', 'b2b', 'd2', 'd3b', 'd3c']
-# Optional loan variables. k17 = main reason for not applying; k18-k21 are
-# loan-outcome candidates whose codes are unverified (see check_wbes_variables.py).
 OPTIONAL_LOAN = ['k17', 'k18', 'k19', 'k20', 'k20a', 'k20b', 'k21']
 ANALYSIS_GLOBAL_CONTROLS = ['sbfn_member', 'log_sales', 'foreign_owned_dummy',
                             'exporter_dummy', 'sector_broad']
+MANUF_RANGE = {'3.1': (15, 37), '4': (10, 33)}
 
-# WBES spellings not matched by the two mapping files. Keys are name_key() values.
-# Every ISO3 is checked against the treatment panel at run time; nothing else is guessed.
+# Country names not matched by the two mapping files. Keys are name_key() values.
+# Each ISO3 must exist in the treatment panel (checked at run time).
 MANUAL_OVERRIDES = {
-    'kyrgyzrepublic': 'KGZ', 'kyrgyzrepublic_typo': 'KGZ',
-    'turkiye': 'TUR', 'cotedivoire': 'CIV', 'laopdr': 'LAO', 'laos': 'LAO',
-    'korearepublic': 'KOR', 'korearep': 'KOR', 'slovakrepublic': 'SVK',
-    'syrianarabrepublic': 'SYR', 'russianfederation': 'RUS', 'eswatini': 'SWZ',
-    'swaziland': 'SWZ', 'micronesia': 'FSM', 'federalrepublicofsomalia': 'SOM',
-    'taiwanchina': 'TWN', 'stlucia': 'LCA', 'stvincentandthegrenadines': 'VCT',
-    'stkittsandnevis': 'KNA', 'bahamas': 'BHS', 'venezuela': 'VEN', 'iran': 'IRN',
-    'timorleste': 'TLS', 'westbankandgaza': 'PSE', 'saotomeandprincipe': 'STP',
-    'czechrepublic': 'CZE', 'myanmar': 'MMR', 'drc': 'COD', 'congodemrep': 'COD',
-    'congorep': 'COG', 'hongkong': 'HKG', 'macau': 'MAC', 'vietnam': 'VNM',
+    # Turkey / Turkiye
+    'turkey': 'TUR', 'turkiye': 'TUR',
+    # North Macedonia (older spellings)
+    'macedonia': 'MKD', 'fyrmacedonia': 'MKD', 'macedoniafyr': 'MKD', 'northmacedonia': 'MKD',
+    'kyrgyzstan': 'KGZ', 'kyrgyzrepublic': 'KGZ',
+    # Gambia
+    'gambia': 'GMB', 'thegambia': 'GMB', 'gambiathe': 'GMB',
+    # Egypt, Iran, Yemen, Russia, DRC/Congo
+    'egypt': 'EGY', 'egyptarabrep': 'EGY', 'russia': 'RUS', 'russianfederation': 'RUS',
+    'yemen': 'YEM', 'yemenrep': 'YEM', 'iran': 'IRN', 'iranislamicrep': 'IRN',
+    'congodemrep': 'COD', 'drc': 'COD', 'congodemocraticrepublic': 'COD',
+    'congorep': 'COG',
+    # Cote d'Ivoire (all accent / apostrophe variants reduce to the same key)
+    'cotedivoire': 'CIV',
+    'laopdr': 'LAO', 'laos': 'LAO',
+    # Vietnam / Viet Nam
+    'vietnam': 'VNM',
+    'korearep': 'KOR', 'korearepublic': 'KOR',
+    'syrianarabrep': 'SYR', 'syrianarabrepublic': 'SYR',
+    'slovakrepublic': 'SVK', 'czechrepublic': 'CZE',
+    # Bosnia and Herzegovina variants
+    'bosniaherzegovina': 'BIH', 'bosniaandherzegovina': 'BIH', 'bosniaherzegovinabih': 'BIH',
+    'micronesia': 'FSM', 'micronesiafedsts': 'FSM', 'micronesiafederatedstates': 'FSM',
+    'stkittsandnevis': 'KNA', 'stkittsnevis': 'KNA',
+    'stlucia': 'LCA', 'saintlucia': 'LCA',
+    'stvincentandthegrenadines': 'VCT', 'stvincentgrenadines': 'VCT',
+    'saintvincentandthegrenadines': 'VCT',
+    'kosovo': 'XKX',
+    'westbankandgaza': 'PSE', 'westbankgaza': 'PSE',
+    # other known WBES spellings
+    'eswatini': 'SWZ', 'swaziland': 'SWZ', 'federalrepublicofsomalia': 'SOM',
+    'bahamas': 'BHS', 'bahamasthe': 'BHS',
+    'venezuela': 'VEN', 'venezuelarb': 'VEN', 'timorleste': 'TLS',
+    'saotomeandprincipe': 'STP', 'myanmar': 'MMR', 'hongkong': 'HKG',
+    'macau': 'MAC', 'macao': 'MAC',
+}
+
+
+# Economies that WBES surveys but that are not in the treatment panel (the panel covers World
+# Bank member economies only). They are treated as never-members: they match, get no join_year,
+# and so sbfn_active = 0. TWN is not a World Bank member economy and is not on the SBFN roster
+# in data/sbfn_roster.csv (checked). Nothing else is added here: other unmatched names stop the build.
+NON_PANEL_NEVER_MEMBERS = {
+    'taiwanchina': 'TWN', 'taiwan': 'TWN', 'chinesetaipei': 'TWN',
 }
 
 
@@ -73,8 +114,27 @@ def fix_label(s):
         return s
 
 
+def norm_key(label):
+    """Label join key, identical to analysis_sbfn_stage.norm_key (mojibake, accents, case, punctuation)."""
+    if label is None or (isinstance(label, float) and np.isnan(label)):
+        return None
+    s = unicodedata.normalize('NFKD', fix_label(str(label))).encode('ascii', 'ignore').decode('ascii')
+    return re.sub(r'[^a-z0-9]', '', s.lower())
+
+
+def firm_key(values):
+    """firm_id as a string; integral floats are written without the decimal part. Never numeric."""
+    def one(v):
+        if v is None or (isinstance(v, float) and np.isnan(v)):
+            return None
+        if isinstance(v, (float, np.floating)) and float(v).is_integer():
+            return str(int(v))
+        return str(v).strip()
+    return pd.Series([one(v) for v in values], index=getattr(values, 'index', None), dtype='object')
+
+
 def name_key(name):
-    """Matching key for country names: accents, case, punctuation, spaces and 'and'/'&' ignored."""
+    """Country-name key: accents, case, punctuation, spaces and 'and'/'&' ignored."""
     s = unicodedata.normalize('NFKD', fix_label(str(name))).encode('ascii', 'ignore').decode('ascii').lower()
     s = s.replace('&', ' and ')
     words = [w for w in re.sub(r'[^a-z0-9 ]', ' ', s).split() if w != 'and']
@@ -104,7 +164,7 @@ def nonneg(s):
 
 
 def isic_division(code):
-    """ISIC Rev. 3.1 two-digit division from a 2- or 4-digit code; NaN otherwise."""
+    """ISIC two-digit division from a 2- or 4-digit code; NaN otherwise."""
     code = pd.to_numeric(code, errors='coerce')
     div = pd.Series(np.nan, index=code.index)
     two = code.between(10, 99)
@@ -119,8 +179,74 @@ def read_core_header(path):
         return list(reader.variable_labels().keys())
 
 
+def guard_synthetic(data_dir, *paths):
+    """Refuse to write inside the repository when the input is synthetic test data."""
+    if not (Path(data_dir) / SYNTHETIC_MARKER).exists():
+        return
+    for p in paths:
+        target = Path(p).resolve()
+        if target == REPO or REPO in target.parents:
+            sys.exit(f'REFUSED: {data_dir} is synthetic test data; will not write {target} inside the repository.')
+
+
+def survey_revisions(labels, div):
+    """Detect the ISIC revision of each survey from all its a4a divisions."""
+    tmp = pd.DataFrame({'lab': np.asarray(labels), 'div': np.asarray(div, dtype=float)})
+    rev, hist = {}, {}
+    for lab, g in tmp.groupby('lab', sort=False):
+        d = g['div'].dropna()
+        has4 = bool(d.between(10, 14).any())
+        has31 = bool(d.between(34, 37).any())
+        if has4 and not has31:
+            rev[lab] = '4'
+        elif has31 and not has4:
+            rev[lab] = '3.1'
+        else:
+            rev[lab] = 'unknown'
+        hist[lab] = d.astype(int).value_counts().sort_index().to_dict()
+    unknown = [lab for lab in rev if rev[lab] == 'unknown']
+    n4 = sum(1 for v in rev.values() if v == '4')
+    n31 = sum(1 for v in rev.values() if v == '3.1')
+    print(f'\nISIC revision by survey: Rev. 3.1 = {n31}, Rev. 4 = {n4}, unknown = {len(unknown)}')
+    if unknown:
+        print('Surveys of UNKNOWN ISIC revision (excluded from the dirty analyses), with division histograms:')
+        for lab in unknown:
+            print(f'    {lab!r}: {hist[lab]}')
+    return rev
+
+
+def survey_year_table(labels, a14y):
+    """One survey year per survey label: the mode of valid a14y values, else the label year."""
+    df = pd.DataFrame({'lab': np.asarray(labels), 'a14y': pd.to_numeric(pd.Series(np.asarray(a14y)), errors='coerce')})
+    df.loc[~df['a14y'].between(1990, 2030), 'a14y'] = np.nan
+    out, spans, disagree, fallback = {}, [], [], []
+    for lab, g in df.groupby('lab', sort=False):
+        ly = parse_label(lab)[1]
+        vals = g['a14y'].dropna()
+        if vals.empty:
+            out[lab] = float(ly) if ly is not None else np.nan
+            fallback.append(lab)
+            continue
+        if vals.nunique() > 1:
+            spans.append((lab, sorted(int(v) for v in vals.unique())))
+        mode = float(vals.mode().iloc[0])
+        out[lab] = mode
+        if ly is not None and mode != ly:
+            disagree.append((lab, int(mode)))
+    print(f'\nSurvey year: {len(fallback)} surveys without valid a14y use the label year.')
+    if spans:
+        print(f'Surveys whose a14y spans several years ({len(spans)}); the mode is used:')
+        for lab, vals in spans[:25]:
+            print(f'    {lab!r}: {vals}')
+    if disagree:
+        print(f'Surveys where the a14y mode differs from the label year ({len(disagree)}):')
+        for lab, y in disagree[:25]:
+            print(f'    {lab!r}: a14y mode {y}')
+    return out
+
+
 def build_iso_mapping(labels, data_dir):
-    """Return (mapping DataFrame with country_name, iso3, match_method) for parsed names."""
+    """Map each parsed country name to ISO3. Returns (mapping, panel, unmatched names)."""
     gmap = pd.read_csv(data_dir / 'global_country_iso_mapping.csv')
     panel = pd.read_csv(data_dir / 'macro_country_treatment_panel.csv')
     global_key = {name_key(n): i for n, i in zip(gmap['country_name'], gmap['iso3'])}
@@ -140,19 +266,28 @@ def build_iso_mapping(labels, data_dir):
             rows.append((name, panel_key[k], 'treatment_panel'))
         elif k in MANUAL_OVERRIDES and MANUAL_OVERRIDES[k] in panel_isos:
             rows.append((name, MANUAL_OVERRIDES[k], 'manual_override'))
+        elif k in NON_PANEL_NEVER_MEMBERS:
+            rows.append((name, NON_PANEL_NEVER_MEMBERS[k], 'never_member_outside_panel'))
         else:
             rows.append((name, np.nan, 'unmatched'))
     mapping = pd.DataFrame(rows, columns=['country_name', 'iso3', 'match_method'])
-    unmatched = mapping[mapping['match_method'] == 'unmatched']['country_name'].tolist()
+    unmatched = mapping.loc[mapping['match_method'] == 'unmatched', 'country_name'].tolist()
     print(f'\nCountry names: {len(mapping)}; matched {int(mapping["iso3"].notna().sum())}; '
           f'unmatched {len(unmatched)}')
     for n in unmatched:
         print(f'    UNMATCHED country name: {n!r}')
-    return mapping, panel
+
+    matched = set(mapping['iso3'].dropna())
+    idle = panel[panel['join_year'].notna() & ~panel['iso3'].isin(matched)]
+    if len(idle):
+        print(f'Treatment-panel economies with a join_year but no matched survey ({len(idle)}):')
+        for _, r in idle.iterrows():
+            print(f'    {r["iso3"]} {r["name"]} (join_year {int(r["join_year"])})')
+    return mapping, panel, unmatched
 
 
 def build_restricted(mfg, data_dir):
-    """Green-module subset: left join to analysis_global, which supplies controls and sbfn_member."""
+    """Green-module subset: left join to analysis_global on firm_id and the label key."""
     ag_path = data_dir / 'processed' / 'analysis_global.parquet'
     if not ag_path.exists():
         sys.exit(f'Missing {ag_path}; run src/merge_global.py first.')
@@ -163,49 +298,35 @@ def build_restricted(mfg, data_dir):
     if absent:
         print('[restricted] analysis_global controls absent (will be NaN):', absent)
     ag = ag[['firm_id', 'country_survey_label'] + ag_cols].copy()
-    ag['firm_id'] = pd.to_numeric(ag['firm_id'], errors='coerce')
-    ag_dup = ag.duplicated(subset=['firm_id', 'country_survey_label'], keep='first')
-    if ag_dup.any():
-        print(f'[restricted] analysis_global has {ag_dup.sum():,} duplicate firm keys; keeping first.')
-        ag = ag[~ag_dup]
+    ag['firm_id'] = firm_key(ag['firm_id'].to_numpy())
+    ag['label_key'] = ag['country_survey_label'].map(norm_key)
+    ag = ag.drop(columns='country_survey_label')
+    dup = ag.duplicated(subset=['firm_id', 'label_key'], keep='first')
+    if dup.any():
+        print(f'[restricted] analysis_global has {int(dup.sum()):,} duplicate firm keys; keeping first.')
+        ag = ag[~dup]
 
-    base = mfg.copy()
-    base['firm_id'] = pd.to_numeric(base['firm_id'], errors='coerce')
+    base = mfg.drop(columns=[c for c in ag_cols if c in mfg.columns], errors='ignore').copy()
+    base['firm_id'] = firm_key(base['firm_id'].to_numpy())
     n_before = len(base)
-    merged = base.merge(ag, on=['firm_id', 'country_survey_label'], how='left', validate='one_to_one',
-                        indicator=True)
-    n_matched = (merged['_merge'] == 'both').sum()
+    merged = base.merge(ag, on=['firm_id', 'label_key'], how='left', validate='one_to_one', indicator=True)
+    n_matched = int((merged['_merge'] == 'both').sum())
     print(f'[restricted] matched to analysis_global: {n_matched:,} of {n_before:,} manufacturing firms '
           f'({n_matched / n_before:.1%})')
-    merged = merged.drop(columns='_merge')
-    keep = [c for c in merged.columns if c not in ('a14y_raw',)]
-    return merged[keep].reset_index(drop=True)
+    return merged.drop(columns='_merge').reset_index(drop=True)
 
 
-def build_all_waves(mfg, mapping, panel):
-    """All country-years: ISO3, treatment timing, survey year. Works on the label column only."""
-    parsed = mfg['country_survey_label'].map(parse_label)
-    key = dict(zip(mapping['country_name'], mapping['iso3']))
-    method = dict(zip(mapping['country_name'], mapping['match_method']))
-
+def build_all_waves(mfg, mapping, panel, survey_year):
     out = mfg.copy()
+    parsed = out['country_survey_label'].map(parse_label)
+    key = dict(zip(mapping['country_name'], mapping['iso3']))
     out['country_name'] = parsed.map(lambda t: t[0])
-    label_year = parsed.map(lambda t: t[1]).astype('float')
     out['iso3'] = out['country_name'].map(key)
-    out['match_method'] = out['country_name'].map(method)
-
-    a14y = pd.to_numeric(out['a14y_raw'], errors='coerce') if 'a14y_raw' in out else pd.Series(np.nan, index=out.index)
-    valid_a14y = a14y.between(1990, 2030)
-    n_fallback = int((~valid_a14y & label_year.notna()).sum())
-    print(f'\n[all waves] survey year from a14y; {n_fallback:,} firm-rows fall back to the label year')
-    out['survey_year'] = np.where(valid_a14y, a14y, label_year).astype('float')
-    disagree = valid_a14y & label_year.notna() & (a14y != label_year)
-    if disagree.any():
-        print(f'[all waves] NOTE: {int(disagree.sum()):,} firm-rows have a14y different from the label year')
+    out['survey_year'] = out['country_survey_label'].map(survey_year).astype('float')
 
     no_iso = out['iso3'].isna()
-    print(f'[all waves] firm-rows without an ISO3 (dropped from D models): {int(no_iso.sum()):,} across '
-          f'{out.loc[no_iso, "country_name"].nunique()} names')
+    print(f'\n[all waves] firm-rows without an ISO3 (kept, dropped by the D models): {int(no_iso.sum()):,} '
+          f'across {out.loc[no_iso, "country_name"].nunique()} names')
 
     jy = panel.set_index('iso3')['join_year']
     out['join_year'] = out['iso3'].map(jy).astype('float')
@@ -214,108 +335,14 @@ def build_all_waves(mfg, mapping, panel):
     out.loc[no_iso, 'sbfn_active'] = np.nan
     out['event_time'] = out['survey_year'] - out['join_year']
     surveys = out.drop_duplicates('country_survey_label')
-    print(f'[all waves] economy-surveys: {len(surveys)}; with sbfn_active=1: '
+    print(f'[all waves] surveys: {len(surveys)}; with sbfn_active=1: '
           f'{int((surveys["sbfn_active"] == 1).sum())}; firm-rows with sbfn_active=1: '
           f'{int((out["sbfn_active"] == 1).sum()):,}')
-
-    return out.drop(columns=['a14y_raw', 'match_method'], errors='ignore')
-
-
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--data-dir', default='data',
-                    help='Folder with dirty_industry_isic.csv, the two mapping files, processed/analysis_global.parquet')
-    ap.add_argument('--out-dir', default='data/processed', help='Where to write the output parquet files')
-    ap.add_argument('--core-dta', default=DEFAULT_CORE, help='Standardized core WBES .dta file')
-    args = ap.parse_args()
-
-    data_dir, out_dir, core_path = Path(args.data_dir), Path(args.out_dir), Path(args.core_dta)
-    if not core_path.exists():
-        sys.exit(f'Core file not found: {core_path}. Run src/check_wbes_variables.py for details.')
-
-    varnames = read_core_header(core_path)
-    missing = [v for v in REQUIRED_CORE if v not in varnames]
-    if missing:
-        sys.exit(f'Core file is missing required variable(s): {missing}')
-    optional = [v for v in CONTROL_CORE + OPTIONAL_LOAN if v in varnames]
-    absent = [v for v in CONTROL_CORE + OPTIONAL_LOAN if v not in varnames]
-    print('Optional core variables present:', optional or 'none')
-    print('Optional core variables absent :', absent or 'none')
-
-    core = pd.read_stata(core_path, columns=REQUIRED_CORE + optional, convert_categoricals=False)
-    print(f'Core rows read: {len(core):,}; country-surveys: {core["country"].nunique()}')
-
-    # --- ISIC sector and manufacturing filter ---
-    a4a_num = pd.to_numeric(core['a4a'], errors='coerce')
-    mfg = pd.DataFrame({'country_survey_label': core['country'].map(fix_label),
-                        'firm_id': core['idstd'].values, '_ci': np.arange(len(core))})
-    mfg['isic_raw'] = nonneg(a4a_num)
-    mfg['isic_2digit'] = isic_division(core['a4a'])
-    n_bad = int(mfg['isic_2digit'].isna().sum())
-    if n_bad:
-        print(f'WARNING: {n_bad:,} core rows have a4a missing or not a 2- or 4-digit ISIC code; dropped.')
-    print('a4a: 4-digit codes in 1000-9999 =', int(a4a_num.between(1000, 9999).sum()),
-          '| 2-digit codes in 10-99 =', int(a4a_num.between(10, 99).sum()),
-          '(check these are ISIC Rev. 3.1, not Rev. 4)')
-    mfg = mfg[mfg['isic_2digit'].between(15, 37)].copy()
-    mfg['isic_2digit'] = mfg['isic_2digit'].astype('int64')
-    print(f'Manufacturing firm-rows (ISIC 15-37): {len(mfg):,}')
-    print('Division counts:', mfg['isic_2digit'].value_counts().sort_index().to_dict())
-
-    # --- Dirty-industry flags ---
-    dirty = pd.read_csv(data_dir / 'dirty_industry_isic.csv')
-    mfg = mfg.merge(dirty[['isic_2digit', 'dirty_mw', 'dirty_mw_plus_petroleum']],
-                    on='isic_2digit', how='left', validate='many_to_one')
-
-    # --- Finance outcomes ---
-    mfg['fin_has_credit_line'] = recode_yn(core['k8']).to_numpy()[mfg['_ci']]
-    mfg['fin_applied_loan'] = recode_yn(core['k16']).to_numpy()[mfg['_ci']]
-    if 'k17' in optional:
-        mfg['fin_reason_no_apply'] = nonneg(core['k17']).to_numpy()[mfg['_ci']]
-    for code in [v for v in optional if v in OPTIONAL_LOAN and v != 'k17']:
-        vals = set(float(v) for v in nonneg(core[code]).dropna().unique())
-        if vals and vals <= {1.0, 2.0}:
-            mfg[f'fin_loan_outcome_{code}'] = recode_yn(core[code]).to_numpy()[mfg['_ci']]
-            print(f'{code}: binary 1/2 coding, recoded to 1/0 as fin_loan_outcome_{code}')
-        else:
-            mfg[f'fin_loan_outcome_{code}'] = nonneg(core[code]).to_numpy()[mfg['_ci']]
-            print(f'{code}: not 1/2 coded (values {sorted(vals)[:10]}), kept raw as '
-                  f'fin_loan_outcome_{code}; check its label before use')
-
-    if 'a14y' in core:
-        mfg['a14y_raw'] = core['a14y'].to_numpy()[mfg['_ci']]
-    mfg = build_controls_into(mfg, core)
-
-    dup = mfg.duplicated(subset=['firm_id', 'country_survey_label'], keep=False)
-    if dup.any():
-        print(f'WARNING: {int(dup.sum()):,} rows share a firm_id and country key; keeping first occurrence.')
-        mfg = mfg.drop_duplicates(subset=['firm_id', 'country_survey_label'], keep='first')
-    mfg = mfg.drop(columns='_ci').reset_index(drop=True)
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    # --- Restricted (green-module) output, unchanged definition ---
-    controls_now = [c for c in ['log_sales', 'foreign_owned_dummy', 'exporter_dummy'] if c in mfg.columns]
-    restricted = build_restricted(mfg.drop(columns=controls_now + ['pct_foreign_owned', 'a14y_raw'],
-                                           errors='ignore'), data_dir)
-    restricted_path = out_dir / 'credit_allocation_global.parquet'
-    restricted.to_parquet(restricted_path, index=False)
-    print(f'Saved {restricted_path} with shape {restricted.shape}')
-
-    # --- All-waves output ---
-    mapping, panel = build_iso_mapping(mfg['country_survey_label'].unique(), data_dir)
-    mapping.to_csv(data_dir / 'core_country_iso_mapping.csv', index=False)
-    print(f'Wrote {data_dir / "core_country_iso_mapping.csv"}')
-    allw = build_all_waves(mfg, mapping, panel)
-    allw_path = out_dir / 'credit_allocation_all_waves.parquet'
-    allw.to_parquet(allw_path, index=False)
-    print(f'Saved {allw_path} with shape {allw.shape}')
-    print('Credit line rate:', round(allw['fin_has_credit_line'].mean(), 3),
-          '| dirty_mw share:', round(allw['dirty_mw'].mean(), 3))
-    return 0
+    return out
 
 
 def build_controls_into(mfg, core):
-    """Attach core-file controls (aligned on the original core index)."""
+    """Core-file controls, aligned on the original core row (mfg['_ci'])."""
     raw = core.iloc[mfg['_ci'].to_numpy()].reset_index(drop=True)
     b2b = nonneg(raw['b2b']) if 'b2b' in raw else pd.Series(np.nan, index=raw.index)
     mfg['pct_foreign_owned'] = b2b.to_numpy()
@@ -332,6 +359,120 @@ def build_controls_into(mfg, core):
     else:
         mfg['log_sales'] = np.nan
     return mfg
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--data-dir', default='data',
+                    help='Folder with dirty_industry_isic.csv, the two mapping files, processed/analysis_global.parquet')
+    ap.add_argument('--out-dir', default='data/processed', help='Where to write the output parquet files')
+    ap.add_argument('--core-dta', default=DEFAULT_CORE, help='Standardized core WBES .dta file')
+    ap.add_argument('--allow-unmatched', action='store_true',
+                    help='Continue when country names are unmatched; list them in core_unmatched_names.txt')
+    args = ap.parse_args()
+
+    data_dir, out_dir, core_path = Path(args.data_dir), Path(args.out_dir), Path(args.core_dta)
+    if not core_path.exists():
+        sys.exit(f'Core file not found: {core_path}. Run src/check_wbes_variables.py for details.')
+    restricted_path = out_dir / 'credit_allocation_global.parquet'
+    allw_path = out_dir / 'credit_allocation_all_waves.parquet'
+    mapping_path = data_dir / 'core_country_iso_mapping.csv'
+    unmatched_path = data_dir / 'core_unmatched_names.txt'
+    guard_synthetic(data_dir, out_dir, mapping_path, unmatched_path)
+
+    varnames = read_core_header(core_path)
+    missing = [v for v in REQUIRED_CORE if v not in varnames]
+    if missing:
+        sys.exit(f'Core file is missing required variable(s): {missing}')
+    optional = [v for v in CONTROL_CORE + OPTIONAL_LOAN if v in varnames]
+    absent = [v for v in CONTROL_CORE + OPTIONAL_LOAN if v not in varnames]
+    print('Optional core variables present:', optional or 'none')
+    print('Optional core variables absent :', absent or 'none')
+
+    core = pd.read_stata(core_path, columns=REQUIRED_CORE + optional, convert_categoricals=False)
+    labels = core['country'].map(fix_label).astype(str)
+    print(f'Core rows read: {len(core):,}; surveys: {labels.nunique()}')
+
+    # --- ISIC division and per-survey revision ---
+    div_all = isic_division(core['a4a'])
+    rev = survey_revisions(labels.to_numpy(), div_all.to_numpy())
+    survey_year = survey_year_table(labels.to_numpy(), core['a14y'].to_numpy() if 'a14y' in core else
+                                    np.full(len(core), np.nan))
+
+    # --- Country mapping: stop before writing anything if names are unmatched ---
+    mapping, panel, unmatched = build_iso_mapping(labels.unique(), data_dir)
+    if unmatched and not args.allow_unmatched:
+        print('\nSTOP: unmatched country names (listed above). Add them to MANUAL_OVERRIDES after checking, '
+              'or rerun with --allow-unmatched.')
+        return 2
+    if unmatched:
+        unmatched_path.write_text('\n'.join(unmatched) + '\n', encoding='utf-8')
+        print(f'--allow-unmatched: {len(unmatched)} names written to {unmatched_path}; continuing.')
+
+    # --- Manufacturing firms, by survey revision ---
+    mfg = pd.DataFrame({'country_survey_label': labels.to_numpy(),
+                        'label_key': labels.map(norm_key).to_numpy(),
+                        'firm_id': firm_key(core['idstd'].to_numpy()).to_numpy(),
+                        'isic_raw': nonneg(pd.to_numeric(core['a4a'], errors='coerce')).to_numpy(),
+                        'isic_2digit': div_all.to_numpy(),
+                        'isic_revision': labels.map(rev).to_numpy(),
+                        '_ci': np.arange(len(core))})
+    mfg = mfg[mfg['isic_revision'].isin(['3.1', '4'])].copy()
+    lo = mfg['isic_revision'].map(lambda r: MANUF_RANGE[r][0] if r in MANUF_RANGE else np.nan)
+    hi = mfg['isic_revision'].map(lambda r: MANUF_RANGE[r][1] if r in MANUF_RANGE else np.nan)
+    mfg = mfg[(mfg['isic_2digit'] >= lo) & (mfg['isic_2digit'] <= hi)].copy()
+    mfg['isic_2digit'] = mfg['isic_2digit'].astype('int64')
+    print(f'Manufacturing firm-rows (Rev. 3.1 15-37; Rev. 4 10-33): {len(mfg):,}')
+    for r in ['3.1', '4']:
+        sub = mfg[mfg['isic_revision'] == r]
+        print(f'    Rev. {r}: {len(sub):,} rows; divisions {sub["isic_2digit"].value_counts().sort_index().to_dict()}')
+
+    # --- Dirty flags, merged on revision and division ---
+    dirty = pd.read_csv(data_dir / 'dirty_industry_isic.csv', dtype={'isic_revision': str})
+    mfg = mfg.merge(dirty[['isic_revision', 'isic_2digit', 'dirty_mw', 'dirty_mw_plus_petroleum']],
+                    on=['isic_revision', 'isic_2digit'], how='left', validate='many_to_one')
+    if mfg['dirty_mw'].isna().any():
+        sys.exit('Some manufacturing divisions have no dirty flag; check data/dirty_industry_isic.csv')
+
+    # --- Finance outcomes and loan variables ---
+    ci = mfg['_ci'].to_numpy()
+    mfg['fin_has_credit_line'] = recode_yn(core['k8']).to_numpy()[ci]
+    mfg['fin_applied_loan'] = recode_yn(core['k16']).to_numpy()[ci]
+    if 'k17' in optional:
+        mfg['fin_reason_no_apply'] = nonneg(core['k17']).to_numpy()[ci]
+    for code in [v for v in optional if v in OPTIONAL_LOAN and v != 'k17']:
+        vals = set(float(v) for v in nonneg(core[code]).dropna().unique())
+        if vals and vals <= {1.0, 2.0}:
+            mfg[f'fin_loan_outcome_{code}'] = recode_yn(core[code]).to_numpy()[ci]
+            print(f'{code}: binary 1/2 coding, recoded to 1/0 as fin_loan_outcome_{code}')
+        else:
+            mfg[f'fin_loan_outcome_{code}'] = nonneg(core[code]).to_numpy()[ci]
+            print(f'{code}: not 1/2 coded (values {sorted(float(v) for v in vals)[:10]}), kept raw as '
+                  f'fin_loan_outcome_{code}; check its label before use')
+    mfg = build_controls_into(mfg, core)
+
+    dup = mfg.duplicated(subset=['firm_id', 'label_key'], keep=False)
+    if dup.any():
+        print(f'WARNING: {int(dup.sum()):,} rows share a firm_id and survey key; keeping first occurrence.')
+        mfg = mfg.drop_duplicates(subset=['firm_id', 'label_key'], keep='first')
+    mfg = mfg.drop(columns=['_ci', 'isic_raw'] + [c for c in ['a14y_raw'] if c in mfg.columns]).reset_index(drop=True)
+
+    # --- Restricted (green-module) output ---
+    restricted = build_restricted(mfg.drop(columns=['pct_foreign_owned'], errors='ignore'), data_dir)
+
+    # --- All-waves output ---
+    allw = build_all_waves(mfg, mapping, panel, survey_year)
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    mapping.to_csv(mapping_path, index=False)
+    print(f'Wrote {mapping_path}')
+    restricted.to_parquet(restricted_path, index=False)
+    print(f'Saved {restricted_path} with shape {restricted.shape}')
+    allw.to_parquet(allw_path, index=False)
+    print(f'Saved {allw_path} with shape {allw.shape}')
+    print('Credit line rate:', round(allw['fin_has_credit_line'].mean(), 3),
+          '| dirty_mw share:', round(allw['dirty_mw'].mean(), 3))
+    return 0
 
 
 if __name__ == '__main__':

@@ -25,7 +25,7 @@ import numpy as np
 import pandas as pd
 
 # Shared helpers live in the SBFN stage script (same src/ folder).
-from analysis_sbfn_stage import CLUSTER, fit_logit, norm_key, report, tidy_rows, write_focal
+from analysis_sbfn_stage import CLUSTER, fit_logit, guard_synthetic, norm_key, report, tidy_rows, write_focal
 
 BRSS_FILE = 'brss_supervision_by_survey.csv'   # <data-dir>/
 INDICES = [
@@ -92,13 +92,15 @@ def run_sample(name, df, brss, data_dir, out_rows):
         if est.empty:
             print(f'[SKIP] {tag}: no complete cases')
             continue
-        mu, sd = est[idx].mean(), est[idx].std()
+        # country-weighted: one value per economy, so large samples do not dominate the scale
+        econ = est.groupby(CLUSTER, observed=True)[idx].first()
+        mu, sd = econ.mean(), econ.std()
         if not np.isfinite(sd) or sd == 0:
             print(f'[SKIP] {tag}: index has no variation in the estimation sample')
             continue
         est['z_idx'] = (est[idx] - mu) / sd
         print(f'\n[{tag}] estimation sample: {len(est):,} firms, {est[CLUSTER].nunique()} economies; '
-              f'z = ({idx} - {mu:.3f}) / {sd:.3f}')
+              f'z = ({idx} - {mu:.3f}) / {sd:.3f} (economy-level mean and SD)')
 
         ctrl = spec['controls']
         f_b1 = f'{y} ~ fin_has_credit_line * sbfn_member * z_idx + {ctrl}'
@@ -120,6 +122,7 @@ def main():
     ap.add_argument('--out-dir', default='data/processed')
     args = ap.parse_args()
 
+    guard_synthetic(args.data_dir, args.out_dir)
     rows = []
     for name, spec in SAMPLES.items():
         path = Path(args.data_dir).joinpath(*spec['file'])

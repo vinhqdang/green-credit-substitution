@@ -1,24 +1,48 @@
-isic_2digit,isic_label,dirty_mw,dirty_mw_plus_petroleum,source
-15,Manufacture of food products and beverages,0,0,Not in Mani and Wheeler dirty list
-16,Manufacture of tobacco products,0,0,Not in Mani and Wheeler dirty list
-17,Manufacture of textiles,0,0,Not in Mani and Wheeler dirty list
-18,Manufacture of wearing apparel; dressing and dyeing of fur,0,0,Not in Mani and Wheeler dirty list
-19,"Tanning and dressing of leather; manufacture of luggage, handbags, saddlery, harness and footwear",0,0,Not in Mani and Wheeler dirty list
-20,"Manufacture of wood and of products of wood and cork, except furniture; manufacture of articles of straw and plaiting materials",0,0,Not in Mani and Wheeler dirty list
-21,Manufacture of paper and paper products,1,1,"Mani and Wheeler (1998) dirty industries (iron and steel, non-ferrous metals, industrial chemicals, pulp and paper, non-metallic minerals), mapped to ISIC Rev. 3.1 division level"
-22,"Publishing, printing and reproduction of recorded media",0,0,Not in Mani and Wheeler dirty list
-23,"Manufacture of coke, refined petroleum products and nuclear fuel",0,1,Not in Mani and Wheeler list; added only in dirty_mw_plus_petroleum (sensitivity)
-24,Manufacture of chemicals and chemical products,1,1,"Mani and Wheeler (1998) dirty industries (iron and steel, non-ferrous metals, industrial chemicals, pulp and paper, non-metallic minerals), mapped to ISIC Rev. 3.1 division level"
-25,Manufacture of rubber and plastics products,0,0,Not in Mani and Wheeler dirty list
-26,Manufacture of other non-metallic mineral products,1,1,"Mani and Wheeler (1998) dirty industries (iron and steel, non-ferrous metals, industrial chemicals, pulp and paper, non-metallic minerals), mapped to ISIC Rev. 3.1 division level"
-27,Manufacture of basic metals,1,1,"Mani and Wheeler (1998) dirty industries (iron and steel, non-ferrous metals, industrial chemicals, pulp and paper, non-metallic minerals), mapped to ISIC Rev. 3.1 division level"
-28,"Manufacture of fabricated metal products, except machinery and equipment",0,0,Not in Mani and Wheeler dirty list
-29,Manufacture of machinery and equipment n.e.c.,0,0,Not in Mani and Wheeler dirty list
-30,"Manufacture of office, accounting and computing machinery",0,0,Not in Mani and Wheeler dirty list
-31,Manufacture of electrical machinery and apparatus n.e.c.,0,0,Not in Mani and Wheeler dirty list
-32,"Manufacture of radio, television and communication equipment and apparatus",0,0,Not in Mani and Wheeler dirty list
-33,"Manufacture of medical, precision and optical instruments, watches and clocks",0,0,Not in Mani and Wheeler dirty list
-34,"Manufacture of motor vehicles, trailers and semi-trailers",0,0,Not in Mani and Wheeler dirty list
-35,Manufacture of other transport equipment,0,0,Not in Mani and Wheeler dirty list
-36,Manufacture of furniture; manufacturing n.e.c.,0,0,Not in Mani and Wheeler dirty list
-37,Recycling,0,0,Not in Mani and Wheeler dirty list
+isic_2digit,isic_label,dirty_mw,dirty_mw_plus_petroleum,source,isic_revision
+15,Manufacture of food products and beverages,0,0,Not in Mani and Wheeler dirty list,3.1
+16,Manufacture of tobacco products,0,0,Not in Mani and Wheeler dirty list,3.1
+17,Manufacture of textiles,0,0,Not in Mani and Wheeler dirty list,3.1
+18,Manufacture of wearing apparel; dressing and dyeing of fur,0,0,Not in Mani and Wheeler dirty list,3.1
+19,"Tanning and dressing of leather; manufacture of luggage, handbags, saddlery, harness and footwear",0,0,Not in Mani and Wheeler dirty list,3.1
+20,"Manufacture of wood and of products of wood and cork, except furniture; manufacture of articles of straw and plaiting materials",0,0,Not in Mani and Wheeler dirty list,3.1
+21,Manufacture of paper and paper products,1,1,"Mani and Wheeler (1998) dirty industries (iron and steel, non-ferrous metals, industrial chemicals, pulp and paper, non-metallic minerals), mapped to ISIC Rev. 3.1 division level",3.1
+22,"Publishing, printing and reproduction of recorded media",0,0,Not in Mani and Wheeler dirty list,3.1
+23,"Manufacture of coke, refined petroleum products and nuclear fuel",0,1,Not in Mani and Wheeler list; added only in dirty_mw_plus_petroleum (sensitivity),3.1
+24,Manufacture of chemicals and chemical products,1,1,"Mani and Wheeler (1998) dirty industries (iron and steel, non-ferrous metals, industrial chemicals, pulp and paper, non-metallic minerals), mapped to ISIC Rev. 3.1 division level",3.1
+25,Manufacture of rubber and plastics products,0,0,Not in Mani and Wheeler dirty list,3.1
+26,Manufacture of other non-metallic mineral products,1,1,"Mani and Wheeler (1998) dirty industries (iron and steel, non-ferrous metals, industrial chemicals, pulp and paper, non-metallic minerals), mapped to ISIC Rev. 3.1 division level",3.1
+27,Manufacture of basic metals,1,1,"Mani and Wheeler (1998) dirty industries (iron and steel, non-ferrous metals, industrial chemicals, pulp and paper, non-metallic minerals), mapped to ISIC Rev. 3.1 division level",3.1
+28,"Manufacture of fabricated metal products, except machinery and equipment",0,0,Not in Mani and Wheeler dirty list,3.1
+29,Manufacture of machinery and equipment n.e.c.,0,0,Not in Mani and Wheeler dirty list,3.1
+30,"Manufacture of office, accounting and computing machinery",0,0,Not in Mani and Wheeler dirty list,3.1
+31,Manufacture of electrical machinery and apparatus n.e.c.,0,0,Not in Mani and Wheeler dirty list,3.1
+32,"Manufacture of radio, television and communication equipment and apparatus",0,0,Not in Mani and Wheeler dirty list,3.1
+33,"Manufacture of medical, precision and optical instruments, watches and clocks",0,0,Not in Mani and Wheeler dirty list,3.1
+34,"Manufacture of motor vehicles, trailers and semi-trailers",0,0,Not in Mani and Wheeler dirty list,3.1
+35,Manufacture of other transport equipment,0,0,Not in Mani and Wheeler dirty list,3.1
+36,Manufacture of furniture; manufacturing n.e.c.,0,0,Not in Mani and Wheeler dirty list,3.1
+37,Recycling,0,0,Not in Mani and Wheeler dirty list,3.1
+10,Manufacture of food products,0,0,Not in Mani and Wheeler dirty list,4
+11,Manufacture of beverages,0,0,Not in Mani and Wheeler dirty list,4
+12,Manufacture of tobacco products,0,0,Not in Mani and Wheeler dirty list,4
+13,Manufacture of textiles,0,0,Not in Mani and Wheeler dirty list,4
+14,Manufacture of wearing apparel,0,0,Not in Mani and Wheeler dirty list,4
+15,Manufacture of leather and related products,0,0,Not in Mani and Wheeler dirty list,4
+16,"Manufacture of wood and of products of wood and cork, except furniture",0,0,Not in Mani and Wheeler dirty list,4
+17,Manufacture of paper and paper products,1,1,"Mani and Wheeler (1998) dirty industries mapped to ISIC Rev. 4 division level (paper 17, chemicals 20, non-metallic minerals 23, basic metals 24)",4
+18,Printing and reproduction of recorded media,0,0,Not in Mani and Wheeler dirty list,4
+19,Manufacture of coke and refined petroleum products,0,1,Not in Mani and Wheeler list; added only in dirty_mw_plus_petroleum (sensitivity),4
+20,Manufacture of chemicals and chemical products,1,1,"Mani and Wheeler (1998) dirty industries mapped to ISIC Rev. 4 division level (paper 17, chemicals 20, non-metallic minerals 23, basic metals 24)",4
+21,Manufacture of basic pharmaceutical products,0,0,Not in Mani and Wheeler dirty list,4
+22,Manufacture of rubber and plastics products,0,0,Not in Mani and Wheeler dirty list,4
+23,Manufacture of other non-metallic mineral products,1,1,"Mani and Wheeler (1998) dirty industries mapped to ISIC Rev. 4 division level (paper 17, chemicals 20, non-metallic minerals 23, basic metals 24)",4
+24,Manufacture of basic metals,1,1,"Mani and Wheeler (1998) dirty industries mapped to ISIC Rev. 4 division level (paper 17, chemicals 20, non-metallic minerals 23, basic metals 24)",4
+25,"Manufacture of fabricated metal products, except machinery and equipment",0,0,Not in Mani and Wheeler dirty list,4
+26,"Manufacture of computer, electronic and optical products",0,0,Not in Mani and Wheeler dirty list,4
+27,Manufacture of electrical equipment,0,0,Not in Mani and Wheeler dirty list,4
+28,Manufacture of machinery and equipment n.e.c.,0,0,Not in Mani and Wheeler dirty list,4
+29,"Manufacture of motor vehicles, trailers and semi-trailers",0,0,Not in Mani and Wheeler dirty list,4
+30,Manufacture of other transport equipment,0,0,Not in Mani and Wheeler dirty list,4
+31,Manufacture of furniture,0,0,Not in Mani and Wheeler dirty list,4
+32,Other manufacturing,0,0,Not in Mani and Wheeler dirty list,4
+33,Repair and installation of machinery and equipment,0,0,Not in Mani and Wheeler dirty list,4

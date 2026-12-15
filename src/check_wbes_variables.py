@@ -17,6 +17,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from pandas.io.stata import StataReader
 
@@ -33,7 +34,7 @@ FILES = [
         'used_by': 'build_global_dataset.py; build_credit_allocation_dataset.py',
         'required': ['country', 'idstd', 'a14y', 'ge3', 'ge7', 'k7', 'k8', 'k30',
                      'b2b', 'd3b', 'd3c', 'd2', 'a4a', 'k16'],
-        'optional': ['k17', 'k20a'] + LOAN_OUTCOME_CANDIDATES,
+        'optional': ['k17', 'k20a', 'a4b', 'a4ax'] + LOAN_OUTCOME_CANDIDATES,
     },
     {
         'key': 'prod_zip',
@@ -131,8 +132,32 @@ def resolve_source(spec, raw_root, tmp_dir):
     return str(full), str(full), None
 
 
+def print_division_distribution(core_path):
+    """Count of firm-rows per two-digit ISIC division (a4a) by survey year (a14y).
+
+    Reads only country, a14y and a4a. Used to check the ISIC revision by eye: Rev. 4 surveys
+    have divisions 10-14 and no 34-37; Rev. 3.1 surveys have 34-37.
+    """
+    cols = ['country', 'a14y', 'a4a']
+    df = pd.read_stata(core_path, columns=cols, convert_categoricals=False)
+    code = pd.to_numeric(df['a4a'], errors='coerce')
+    div = pd.Series(np.nan, index=df.index)
+    two, four = code.between(10, 99), code.between(1000, 9999)
+    div[two] = code[two]
+    div[four] = np.floor(code[four] / 100)
+    year = pd.to_numeric(df['a14y'], errors='coerce').round()
+    ok = div.notna() & year.notna()
+    table = pd.crosstab(div[ok].astype(int), year[ok].astype(int))
+    print('\n=== 4. Two-digit ISIC division (a4a) by survey year (a14y): firm-rows ===')
+    print(f'(rows with a4a or a14y missing: {int((~ok).sum()):,})')
+    with pd.option_context('display.width', 250, 'display.max_columns', None):
+        print(table.to_string())
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--skip-distribution', action='store_true',
+                    help='Do not print the a4a division distribution by survey year')
     ap.add_argument('--raw-root', default='raw_data',
                     help='Root of the raw data folder (default: raw_data, relative to the repository root)')
     args = ap.parse_args()
@@ -210,6 +235,10 @@ def main():
             print('  (no k16-k29 variables found)')
         print('\nLoan-outcome candidates absent from the core file:',
               [v for v in LOAN_OUTCOME_CANDIDATES if v not in core_varnames] or 'none')
+
+    if core_varnames and not args.skip_distribution:
+        core_path = Path(args.raw_root) / FILES[0]['path']
+        print_division_distribution(core_path)
 
     print('\nRequired variables missing anywhere:', 'YES (see section 2)' if missing_required_any else 'none')
     return 0

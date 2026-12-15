@@ -111,13 +111,18 @@ def pick_global_labels(rng, repo):
     return labels, flags
 
 
-def panel_survey_firms(rng, repo, id_start, per_survey=60):
-    """Multi-year firms for economies with REAL SBFN join years from the treatment panel.
+REV4_MANUF = [1011, 1311, 1411, 1711, 2011, 2110, 2221, 2310, 2420, 2592, 2651, 2814, 2910, 3311]
+MANUF31_NO3437 = [c for c in MANUF_CODES if c < 3400 or c > 3700]   # keep Rev. 3.1 manufacturing below 34
+UNKNOWN_CODES = [c for c in MANUF_CODES if 1500 <= c < 3400]        # divisions 15-33 only: 'neither' -> unknown
 
-    Switchers (ever-treated, join 2010-2022): surveys at join-6, -3, -1, 0, +1, +4
-    and join+7, so the economy is observed before and after adoption, including event times
-    below -4 and 6 or more (needed to identify the pre and 6+ event-study bins). Never-members: surveys in 2012,
-    2019 and 2023. Labels use the treatment-panel name plus the survey year.
+
+def panel_survey_plan(rng, repo):
+    """(name, survey year, ISIC revision or 'unknown') for multi-year economies.
+
+    Switchers (ever-treated, join 2010-2022): surveys at join-8 (unknown ISIC revision), -6, -3,
+    -1, 0, +1, +4 and +7. Surveys from 2019 on are coded Rev. 4 in about half the cases.
+    Never-members: 2012, 2019 and 2023. Turkey (join 2015) also gets an old-spelling survey
+    'Turkey2013'. Names are the treatment-panel names, except Turkey.
     """
     panel = pd.read_csv(repo / 'data/macro_country_treatment_panel.csv')
     sw = panel[panel['ever_treated'].eq(True) & panel['join_year'].between(2010, 2022)]
@@ -125,48 +130,99 @@ def panel_survey_firms(rng, repo, id_start, per_survey=60):
     nv = panel[panel['ever_treated'].eq(False)]
     nv = nv.sample(n=3, random_state=int(rng.integers(1_000_000)))
     plan = []
+
+    def rev_for(y, allow_unknown=False):
+        if allow_unknown:
+            return 'unknown'
+        return '4' if (y >= 2019 and rng.random() < 0.5) else '3.1'
+
     for _, r in sw.iterrows():
         j = int(r['join_year'])
-        plan += [(r['name'], y) for y in sorted({j - 6, j - 3, j - 1, j, j + 1, j + 4, j + 7}) if 2006 <= y <= 2025]
+        for y in sorted({j - 8, j - 6, j - 3, j - 1, j, j + 1, j + 4, j + 7}):
+            if 2006 <= y <= 2025:
+                plan.append((r['name'], y, rev_for(y, allow_unknown=(y == j - 8))))
     for _, r in nv.iterrows():
-        plan += [(r['name'], y) for y in (2012, 2019, 2023)]
-    recs, fid = [], id_start
-    for name, y in plan:
+        for y in (2012, 2019, 2023):
+            plan.append((r['name'], y, rev_for(y)))
+    tur = panel[panel['iso3'].eq('TUR')]
+    if len(tur):
+        plan.append(('Turkey', 2013, '3.1'))      # old WBES spelling, pre-adoption (join 2015)
+    plan.append(('Taiwan, China', 2019, '3.1'))   # surveyed by WBES, outside the treatment panel
+    return plan
+
+
+def panel_survey_firms(rng, repo, id_start, per_survey=60):
+    """Firm rows for the plan of panel_survey_plan; also returns the revision of each survey label."""
+    plan = panel_survey_plan(rng, repo)
+    recs, fid, rev_of = [], id_start, {}
+    for name, y, rev in plan:
+        label = fix_label(f'{name}{y}')
+        rev_of[label] = rev
         for _ in range(per_survey):
             fid += 1
-            recs.append({'country_survey_label': fix_label(f'{name}{y}'), 'firm_id': fid, 'survey_year': y})
-    return pd.DataFrame(recs)
+            recs.append({'country_survey_label': label, 'firm_id': fid, 'survey_year': y})
+    return pd.DataFrame(recs), rev_of
 
 
-def write_core_dta(rng, path, ag, panel_firms, n_extra):
-    """Standardized core stand-in spanning several survey years per economy.
+def write_core_dta(rng, path, ag, panel_firms, rev_of, n_extra):
+    """Standardized core stand-in spanning several surveys per economy.
 
-    Contains: the green-wave global firms (ag, so the C models still run), multi-year firms
-    for economies with real join years (switchers and never-members), and n_extra firms
-    under a synthetic name that is not in any mapping file (tests the unmatched path).
-    ge7 is answered only by the green-wave firms, as in the real green-module waves.
+    Contains the green-wave global firms (ag; so the C models still run), multi-year firms for
+    the panel plan, and n_extra firms under a name that is in no mapping file (unmatched).
+    ISIC codes follow each survey's revision (Rev. 3.1 surveys carry a 34-37 division, Rev. 4
+    surveys carry 10-14 and no 34-37, unknown surveys carry neither). a14y is the survey year,
+    with two years in some surveys. ge7 is answered only by green-wave firms.
     """
     ag_base = pd.DataFrame({'country_survey_label': ag['country_survey_label'].values,
                             'firm_id': ag['firm_id'].values,
                             'survey_year': ag['country_survey_label'].str.extract(r'(\d{4})$')[0].astype(int).values})
-    extra = pd.DataFrame({'country_survey_label': 'Synthetica Testland2021', 'firm_id': np.arange(900000, 900000 + n_extra),
-                          'survey_year': 2021})
+    extra = pd.DataFrame({'country_survey_label': 'Synthetica Testland2021',
+                          'firm_id': np.arange(900000, 900000 + n_extra), 'survey_year': 2021})
     core = pd.concat([ag_base, panel_firms, extra], ignore_index=True)
     n = len(core)
+    labels = core['country_survey_label'].map(fix_label).astype(str).to_numpy()
+    revs = np.array([rev_of.get(l, '3.1') for l in labels])
     green = core['firm_id'].lt(700000).to_numpy()
     is_manuf = rng.random(n) < 0.6
-    a4a = np.where(is_manuf, rng.choice(MANUF_CODES, n), rng.choice(NONMANUF_CODES, n)).astype(float)
+    a4a = np.empty(n, dtype=float)
+    for i in range(n):
+        r = revs[i]
+        if r == '4':
+            pool, nonm = REV4_MANUF, NONMANUF_CODES
+        elif r == 'unknown':
+            pool, nonm = UNKNOWN_CODES, NONMANUF_CODES
+        else:
+            pool, nonm = MANUF31_NO3437, NONMANUF_CODES
+        a4a[i] = rng.choice(pool) if is_manuf[i] else rng.choice(nonm)
+    # force one division per survey so the detected revision is known
+    first = {}
+    for i, l in enumerate(labels):
+        if l not in first:
+            first[l] = i
+    for l, i in first.items():
+        if revs[i] == '4':
+            a4a[i] = 1011
+        elif revs[i] == '3.1':
+            a4a[i] = 3410
     a4a[rng.random(n) < 0.02] = -9
     def yn(p):
         v = np.where(rng.random(n) < p, 1.0, 2.0)
         v[rng.random(n) < 0.03] = -9.0
         return v
-    a14y = np.array(core['survey_year'], dtype=float)
+    survey_year = core['survey_year'].astype(float).to_numpy()
+    a14y = np.array(survey_year, dtype=float)
+    spanning = set()
+    for l in set(labels):
+        if rng.random() < 0.3:                       # a14y spans two years inside this survey
+            spanning.add(l)
+            idx = np.where(labels == l)[0]
+            pick = rng.choice(idx, size=max(1, len(idx) // 5), replace=False)
+            a14y[pick] = a14y[pick] + 1
     a14y[rng.random(n) < 0.05] = np.nan          # missing: label-year fallback in the build
     ge7 = yn(0.3)
-    ge7[~green] = np.nan                         # only green-module waves ask ge7
+    ge7[~green] = np.nan
     core_df = pd.DataFrame({
-        'country': core['country_survey_label'].map(fix_label).astype(str),
+        'country': labels,
         'idstd': core['firm_id'].astype('int64'),
         'a14y': a14y,
         'a4a': a4a,
@@ -180,14 +236,28 @@ def write_core_dta(rng, path, ag, panel_firms, n_extra):
     })
     path.parent.mkdir(parents=True, exist_ok=True)
     core_df.to_stata(path, write_index=False, version=118)
-    print(f'Core stand-in: {n:,} firm-rows; {core_df["country"].nunique()} country-surveys; '
-          f'a14y missing for {int(np.isnan(a14y).sum()):,} rows')
-    return core_df
+    rev4 = sorted({l for l, r in rev_of.items() if r == '4'})
+    unknown = sorted({l for l, r in rev_of.items() if r == 'unknown'})
+    print(f'Core stand-in: {n:,} firm-rows; {len(set(labels))} surveys; Rev. 4 surveys {len(rev4)}; '
+          f'unknown-revision surveys {len(unknown)}; surveys with a14y spanning two years {len(spanning)}; '
+          f'a14y missing {int(np.isnan(a14y).sum()):,} rows')
+    return core_df, {'rev4': rev4, 'unknown': unknown, 'spanning': sorted(spanning)}
+
+
+def guard_out(target):
+    """Refuse a target that equals, contains or is inside the repository."""
+    t = Path(target).resolve()
+    if t == REPO or REPO in t.parents or t in REPO.parents:
+        raise SystemExit(f'REFUSED: {t} equals, contains or is inside the repository {REPO}.')
+    return t
 
 
 def generate(out_root, seed=20260815):
-    """Write synthetic inputs under out_root/data and out_root/raw_data. Returns out_root."""
-    out_root = Path(out_root)
+    """Write synthetic inputs under out_root/data and out_root/raw_data.
+
+    Returns (out_root, expectations) with the labels the smoke test checks.
+    """
+    out_root = guard_out(out_root)
     rng = np.random.default_rng(seed)
     data = out_root / 'data'
     proc = data / 'processed'
@@ -211,50 +281,108 @@ def generate(out_root, seed=20260815):
     ap = make_firms(rng, p_labels, 60, p_flags, 'primary', id_start=500000)
     ap.drop(columns=['sample', 'co2_monitor']).to_parquet(proc / 'analysis_main.parquet', index=False)
 
-    panel_firms = panel_survey_firms(rng, REPO, id_start=700000)
-    write_core_dta(rng, out_root / CORE_REL, ag, panel_firms, n_extra=40)
+    panel_firms, rev_of = panel_survey_firms(rng, REPO, id_start=700000)
+    rev_of.update({fix_label(l): '3.1' for l in ag['country_survey_label'].unique()})
+    core_df, expect = write_core_dta(rng, out_root / CORE_REL, ag, panel_firms, rev_of, n_extra=40)
+    expect['unmatched'] = 'Synthetica Testland2021'
+    expect['turkey'] = 'Turkey2013'
+    (data / 'SYNTHETIC_DATA_README.txt').write_text(BANNER + '\n', encoding='utf-8')   # guard marker
     (out_root / 'SYNTHETIC_DATA_README.txt').write_text(BANNER + '\n', encoding='utf-8')
     print(BANNER)
     print(f'Generated under {out_root}: {len(ag):,} global firms in {ag.country_survey_label.nunique()} economies; '
-          f'{len(ap):,} primary firms in {ap.country_survey_label.nunique()} economies')
-    return out_root
+          f'{len(p_labels)} primary economies')
+    return out_root, expect
 
 
-def run(cmd, label):
+def run(cmd, label, expect_fail=False):
     print(f'\n$ {" ".join(str(c) for c in cmd)}')
     proc = subprocess.run([sys.executable] + [str(c) for c in cmd], cwd=REPO, capture_output=True, text=True)
     print(proc.stdout)
     if proc.stderr.strip():
         print('--- stderr ---')
         print(proc.stderr)
+    if expect_fail:
+        if proc.returncode == 0:
+            raise SystemExit(f'FAILED: {label} was expected to fail but exited 0')
+        print(f'(expected failure: {label}, exit {proc.returncode})')
+        return proc.stdout + proc.stderr
     if proc.returncode != 0:
         raise SystemExit(f'FAILED: {label} (exit {proc.returncode})')
     return proc.stdout
 
 
 def snapshot(folder):
+    """Recursive map relative path -> SHA-256 of every file under folder."""
+    import hashlib
     folder = Path(folder)
+    out = {}
     if not folder.exists():
-        return set()
-    return {(p.name, p.stat().st_mtime_ns, p.stat().st_size) for p in folder.iterdir()}
+        return out
+    for p in sorted(folder.rglob('*')):
+        if p.is_file():
+            out[str(p.relative_to(folder))] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return out
 
 
 def smoke(keep):
     tmp = Path(tempfile.mkdtemp(prefix='SYNTHETIC_wbes_'))
-    before = {'data': snapshot(REPO / 'data'), 'processed': snapshot(REPO / 'data/processed')}
+    before = snapshot(REPO / 'data')
     try:
-        root = generate(tmp)
+        root, expect = generate(tmp)
         data = root / 'data'
         out = root / 'out'
         core = root / CORE_REL
 
         run([SRC / 'check_wbes_variables.py', '--raw-root', root / 'raw_data'], 'check_wbes_variables')
-        run([SRC / 'build_credit_allocation_dataset.py', '--data-dir', data,
-             '--out-dir', data / 'processed', '--core-dta', core], 'build_credit_allocation_dataset')
+
+        # Stop on unmatched names unless --allow-unmatched is given
+        build_args = ['--data-dir', data, '--out-dir', data / 'processed', '--core-dta', core]
+        msg = run([SRC / 'build_credit_allocation_dataset.py'] + build_args, 'build (no flag, must stop)',
+                  expect_fail=True)
+        if 'STOP' not in msg or 'UNMATCHED country name' not in msg or 'Synthetica Testland' not in msg:
+            raise SystemExit('FAILED: build did not list the unmatched name before stopping')
+        run([SRC / 'build_credit_allocation_dataset.py'] + build_args + ['--allow-unmatched'],
+            'build_credit_allocation_dataset --allow-unmatched')
+        if not (data / 'core_unmatched_names.txt').exists():
+            raise SystemExit('FAILED: unmatched list file not written')
+
+        # Synthetic guard: writing into the repository must be refused
+        run([SRC / 'build_credit_allocation_dataset.py', '--data-dir', data, '--out-dir', REPO / 'data/processed',
+             '--core-dta', core, '--allow-unmatched'], 'build refuses repository output', expect_fail=True)
+        run([SRC / 'analysis_supervision.py', '--data-dir', data, '--out-dir', REPO / 'data/processed'],
+            'analysis refuses repository output', expect_fail=True)
+
         run([SRC / 'analysis_sbfn_stage.py', '--data-dir', data, '--out-dir', out], 'analysis_sbfn_stage')
         run([SRC / 'analysis_supervision.py', '--data-dir', data, '--out-dir', out], 'analysis_supervision')
         run([SRC / 'analysis_credit_allocation.py', '--data-dir', data, '--out-dir', out],
             'analysis_credit_allocation')
+
+        allw = pd.read_parquet(data / 'processed' / 'credit_allocation_all_waves.parquet')
+        revs = set(allw['isic_revision'].astype(str))
+        if not {'3.1', '4'} <= revs:
+            raise SystemExit(f'FAILED: expected both ISIC revisions in the all-waves data, found {revs}')
+        twn = allw[allw['country_survey_label'].str.startswith('Taiwan')]
+        if twn.empty or set(twn['iso3'].astype(str)) != {'TWN'} or twn['sbfn_active'].ne(0).any():
+            raise SystemExit('FAILED: Taiwan survey did not map to TWN as a never-member (sbfn_active 0)')
+        for lab in expect['rev4']:
+            got = set(allw.loc[allw['country_survey_label'] == lab, 'isic_revision'].astype(str))
+            if got - {'4'}:
+                raise SystemExit(f'FAILED: Rev. 4 survey {lab} detected as {got}')
+        for lab in expect['unknown']:
+            if (allw['country_survey_label'] == lab).any():
+                raise SystemExit(f'FAILED: unknown-revision survey {lab} was not excluded')
+        tr = allw[allw['country_survey_label'] == expect['turkey']]
+        if tr.empty or set(tr['iso3'].astype(str)) != {'TUR'}:
+            raise SystemExit('FAILED: old spelling Turkey2013 did not map to TUR')
+        if allw.loc[allw['country_survey_label'].str.startswith('Synthetica'), 'iso3'].notna().any():
+            raise SystemExit('FAILED: unmatched name received an ISO3')
+        for lab in expect['spanning']:
+            if not (allw['country_survey_label'] == lab).any():
+                continue                              # excluded (unknown ISIC revision)
+            if allw.loc[allw['country_survey_label'] == lab, 'survey_year'].nunique() != 1:
+                raise SystemExit(f'FAILED: survey year not unique within {lab}')
+        print('\nBuild checks passed: revisions, unknown exclusion, Turkey2013 -> TUR, Taiwan -> TWN '
+              '(never-member), unmatched kept without ISO3, one survey year per survey.')
 
         expected = [data / 'processed' / 'credit_allocation_global.parquet',
                     data / 'processed' / 'credit_allocation_all_waves.parquet',
@@ -269,7 +397,13 @@ def smoke(keep):
         for m in ['D1', 'D2', 'D3', 'D4']:
             if not cr['model'].str.startswith(m).any():
                 raise SystemExit(f'FAILED: no focal rows for model {m}')
-        print('D-model rows present for D1-D4; D5 present:', cr['model'].str.startswith('D5').any())
+        for col in ['wild_p', 'wild_ci_low', 'wild_ci_high', 'n_switchers', 'g_var', 'n_clusters']:
+            if col not in cr.columns:
+                raise SystemExit(f'FAILED: column {col} missing in credit_allocation_focal.csv')
+        for m in ['D2', 'D4']:
+            sub = cr[cr['model'].str.startswith(m)]
+            if sub['wild_p'].isna().all():
+                raise SystemExit(f'FAILED: wild bootstrap not reported for {m}')
         for name in ['sbfn_stage_focal.csv', 'supervision_focal.csv', 'credit_allocation_focal.csv']:
             df = pd.read_csv(out / name)
             print(f'{name}: {len(df)} focal rows; models: {sorted(df["model"].unique())}')
@@ -278,10 +412,11 @@ def smoke(keep):
             if not np.isfinite(df[['coef', 'se']].to_numpy()).all():
                 raise SystemExit(f'FAILED: non-finite coefficients in {name}')
 
-        after = {'data': snapshot(REPO / 'data'), 'processed': snapshot(REPO / 'data/processed')}
+        after = snapshot(REPO / 'data')
         if after != before:
-            raise SystemExit('FAILED: the smoke test changed files inside the repository data/ folder')
-        print('\nSMOKE TEST PASSED. Repository data/ unchanged. Synthetic outputs were in:', root)
+            changed = sorted(set(before) ^ set(after)) + sorted(k for k in before if k in after and before[k] != after[k])
+            raise SystemExit(f'FAILED: repository data/ changed: {changed[:10]}')
+        print('\nSMOKE TEST PASSED. Repository data/ unchanged (recursive hash check). Synthetic outputs were in:', root)
     finally:
         if keep:
             print('Kept synthetic directory:', tmp)
@@ -297,10 +432,7 @@ def main():
     args = ap.parse_args()
 
     if args.out:
-        target = Path(args.out).resolve()
-        if str(target).startswith(str((REPO / 'data').resolve())):
-            raise SystemExit('Refusing to write synthetic data inside the repository data/ folder')
-        generate(target)
+        generate(args.out)
         return 0
     if args.smoke:
         smoke(args.keep)

@@ -146,18 +146,42 @@ def prepare_categories(df, cols):
     return df
 
 
+REPO = Path(__file__).resolve().parents[1]
+SYNTHETIC_MARKER = 'SYNTHETIC_DATA_README.txt'
+
+
+def guard_synthetic(data_dir, *out_paths):
+    """Refuse to write inside the repository when the input folder is synthetic test data."""
+    if not (Path(data_dir) / SYNTHETIC_MARKER).exists():
+        return
+    for p in out_paths:
+        target = Path(p).resolve()
+        if target == REPO or REPO in target.parents:
+            raise SystemExit(f'REFUSED: {data_dir} is synthetic test data (marker {SYNTHETIC_MARKER}); '
+                             f'will not write {target} inside the repository.')
+
+
 def fit_logit(name, formula, data, required, cluster=CLUSTER, maxiter=200):
-    """Fit a clustered logit. Returns (result, used_data), or (None, None) with a SKIP message."""
+    """Fit a clustered logit. Returns (result, used_data), or (None, None) with a SKIP message.
+
+    Economies whose outcome does not vary are dropped (printed): they carry no information
+    and make fixed-effect logits fail to converge.
+    """
     missing = [c for c in required if c not in data.columns]
     if missing:
         print(f'[SKIP] {name}: column(s) not in data: {missing}')
         return None, None
     d = data.dropna(subset=required).copy()
+    outcome = formula.split('~')[0].strip()
+    spread = d.groupby(cluster, observed=True)[outcome].agg(['min', 'max'])
+    const = sorted(spread.index[spread['min'] == spread['max']].astype(str))
+    if const:
+        print(f'[{name}] dropping {len(const)} economies with no variation in {outcome}: {const}')
+        d = d[~d[cluster].astype(str).isin(const)]
     d = prepare_categories(d, required)
     if len(d) == 0:
         print(f'[SKIP] {name}: no complete cases')
         return None, None
-    outcome = formula.split('~')[0].strip()
     if d[outcome].nunique() < 2:
         print(f'[SKIP] {name}: outcome {outcome} has no variation')
         return None, None
@@ -226,6 +250,7 @@ def main():
     ap.add_argument('--data-dir', default='data')
     ap.add_argument('--out-dir', default='data/processed')
     args = ap.parse_args()
+    guard_synthetic(args.data_dir, args.out_dir)
 
     df = load_global(args.data_dir)
     print(f'Global firm rows loaded: {len(df):,}; countries: {df[CLUSTER].nunique()}')
