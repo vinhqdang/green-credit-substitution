@@ -886,3 +886,30 @@ next manuscript:
    round, not urgent while awaiting a first decision.
 5. Set the GitHub repo to private before submission; flip back to public after acceptance and
    update the Data Availability statement with the real link at that point.
+
+## Pre-specified intensive-margin outcomes (written 2026-12-16, before any estimate)
+
+Purpose: test whether SBFN adoption changed the terms or depth of bank finance for
+pollution-intensive manufacturers, when the extensive margin (k8) shows nothing.
+Design: identical to D2 (dirty_mw x sbfn_active | survey + isic_2digit + iso3 x dirty_mw,
+controls log_sales, foreign_owned_dummy, exporter_dummy, CRV1 by iso3, adoption-year surveys
+dropped, wild cluster bootstrap 9,999 reps, seeds 20260815 / +1). Manufacturing, all waves.
+All outcomes below are reported, whatever the result. No outcome is added or dropped after
+seeing estimates.
+
+Expected sign if green banking policy bites: negative for O1-O4, positive for O5-O8.
+
+| id | outcome | definition (WBES negatives = missing) | sample |
+|----|---------|---------------------------------------|--------|
+| O1 | bank share of working capital (pp) | k3bc; if k3bc missing, k3b + k3c | all firms with a value |
+| O2 | bank share of fixed-asset finance (pp) | k5bc; if missing, k5b + k5c | firms with k4 == 1 |
+| O3 | overdraft facility | k7 (1 yes, 2 no) | all |
+| O4 | applied for a loan | k16 (1 yes, 2 no) | all |
+| O5 | discouraged borrower | 1 if k16 == 2 and k17 in 2-7; 0 if k16 == 1 or k17 == 1 | all with k16 and (k17 if k16 == 2) |
+| O6 | most recent application rejected | k20a1, else k20a: 2 = 1, 1 = 0, other codes missing | applicants |
+| O7 | collateral required on most recent loan | k13 (1 yes, 2 no) | firms with k13 |
+| O8 | finance a major or very severe obstacle | k30 in {3, 4} = 1; 0-2 = 0 | all |
+
+Multiplicity: Benjamini-Hochberg q-values across O1-O8 on the wild bootstrap p-values.
+Also reported: what each wild 95% CI rules out, relative to the dirty-firm mean in
+pre-adoption surveys; and the k8 baseline with India dropped (wild CI).
