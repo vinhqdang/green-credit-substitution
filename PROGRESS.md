@@ -6,7 +6,28 @@ session tied to the RMIT account/affiliation, not BUV. Flagging here so this can
 e.g. to check whether anything needs reconciling against RMIT's own AI-use or institutional
 policies before submission, given the paper's corresponding author is listed under BUV.
 
-## Status: desk-rejected four times; next target Climate Policy via T&F transfer (2026-12-15)
+## Status: SUBMITTED to Climate Policy (Taylor & Francis), 2026-12-16 -- under editorial assessment
+
+**Submitted to Climate Policy, 2026-12-16.** Research Article. The author submitted it on the
+Taylor & Francis portal after the JDE transfer (the site was briefly down earlier the same day).
+- Title: "Green on Paper? Sustainable Banking Guidelines, Credit to Polluters and Firms' Green
+  Investment in Emerging Economies".
+- Running head: "Green banking guidelines and credit to polluters".
+- Keywords (comma-separated): green banking policy, climate finance policy, policy evaluation,
+  credit allocation, pollution-intensive industries, staggered difference-in-differences.
+- Classification categories, suggested in this order: climate or green finance, policy evaluation,
+  developing or emerging economies, financial regulation. The author picked from the portal list.
+- Abstract: 253 words, pasted verbatim from the PDF. An aims-and-scope statement of about 190
+  words was supplied (field limit 300).
+- Files: anonymised and author versions, supplement, cover letter, LaTeX zip with references.bib,
+  Figure1.tif and Figure2.tif. All were built from commit 8bc68af (latex/submission_climate_policy/).
+- No Open Select (no APC). No fees.
+- Review model: double-anonymous, one referee.
+Open items after submission:
+- Make the GitHub repository private during review if strict anonymity matters.
+- Delete the shared Google Drive copy of the WBES file.
+- Watch for the editor's decision. On a desk rejection, record the reasons here.
+
 
 **Climate Policy (decided 2026-12-15).** The author chose to accept Taylor & Francis's transfer
 offer to Climate Policy now, while WBES access for the re-analysis is pending. Prepared:
