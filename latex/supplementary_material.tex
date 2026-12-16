@@ -15,6 +15,7 @@
 \author{}
 \date{}
 
+\usepackage{placeins}
 \begin{document}
 \maketitle
 
@@ -397,7 +398,7 @@ Supervision indices. Official supervisory power (0--14), supervisory independenc
 
 \begin{table}[htbp]
 \centering
-\caption{Credit-to-green channel by SBFN progression stage, global sample (logit, CO2-emissions monitoring; country and sector fixed effects; country-clustered standard errors).}
+\caption{Credit-to-green channel by SBFN progression stage, global sample (logit, CO2-emissions monitoring; country and sector fixed effects; standard errors clustered by survey).}
 \label{tab:s-stage}
 \begin{footnotesize}
 \begin{tabular}{lccc}
@@ -412,7 +413,7 @@ Supervision indices. Official supervisory power (0--14), supervisory independenc
 \quad Credit $\times$ Preparation (stages 1--2) & $-$0.383 & 0.177 & 0.031 \\
 \quad Credit $\times$ Developing & 0.895 & 0.376 & 0.017 \\
 \quad Credit $\times$ Advancing & 0.142 & 0.241 & 0.556 \\
-\quad Credit $\times$ Consolidating & $-$0.256 & 0.143 & 0.073 \\
+\quad Credit $\times$ Consolidating/Mainstreaming (5--6) & $-$0.256 & 0.143 & 0.073 \\
 \multicolumn{4}{l}{\emph{S3 Stage{,} conservative coding} (85{,}128 firms{,} 145 economies)} \\
 \quad Credit & 0.301 & 0.076 & $<$0.001 \\
 \quad Credit $\times$ stage (conservative) & 0.130 & 0.116 & 0.263 \\
@@ -426,7 +427,7 @@ Supervision indices. Official supervisory power (0--14), supervisory independenc
 
 \begin{table}[htbp]
 \centering
-\caption{Credit $\times$ SBFN $\times$ supervision index (standardised), by index and sample (logit; country-clustered standard errors). B1 is the saturated model without country fixed effects; B2 adds country fixed effects, which absorb the SBFN and index main effects.}
+\caption{Credit $\times$ SBFN $\times$ supervision index (standardised), by index and sample (logit; standard errors clustered by survey). B1 is the saturated model without country fixed effects; B2 adds country fixed effects, which absorb the SBFN and index main effects.}
 \label{tab:s-brss}
 \begin{footnotesize}
 \begin{tabular}{llcccc}
@@ -460,6 +461,7 @@ Index & Model & Coefficient & SE & $p$ & Economies \\
 \end{footnotesize}
 \end{table}
 
+\FloatBarrier
 \section{Credit allocation: robustness}
 \label{app:allocation}
 
@@ -474,7 +476,7 @@ Table~\ref{tab:s-allocation} re-estimates the main triple-difference specificati
 \toprule
 Variant & Estimate & SE & $p$ & Firms & Economies (switching) \\
 \midrule
-Baseline (Table 1{,} column 2) & 0.022 & 0.012 & 0.062 & 123{,}153 & 181 (52) \\
+Baseline (main-text triple-difference table{,} column 2) & 0.022 & 0.012 & 0.062 & 123{,}153 & 181 (52) \\
 Surveys after 2010 only & 0.033 & 0.010 & $<$0.001 & 96{,}833 & 177 (34) \\
 Switching and never-adopting economies only & 0.022 & 0.012 & 0.060 & 115{,}338 & 165 (52) \\
 Switching economies only & 0.022 & 0.012 & 0.071 & 66{,}983 & 52 (52) \\

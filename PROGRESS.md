@@ -104,6 +104,19 @@ Three new analyses, each answering a stated weakness rather than reframing it:
    FE. This is the link the paper currently says it cannot observe; a result either way locates
    where the chain breaks, which is the contribution EDE found missing.
 
+**Manuscript revised 2026-12-16 for Climate Policy.** New Section 5 (credit allocation, H5,
+Table 1), stage and supervision checks in Section 6 robustness and Supplementary Tables S9-S11,
+rewritten abstract, Key policy insights, discussion, conclusion, limitations and cover letter;
+references Mani-Wheeler 1998, Barth-Caprio-Levine 2004, Anginer et al. 2019, Roodman et al. 2019
+added (DOIs or issuing records checked). Two independent reviews (results; text against the result
+CSVs) done and their findings applied: causal wording softened ('no evidence that adoption changed
+which firms hold credit'), pre-trend test described as weak (far-pre bin pools never-adopters),
+7+ event bin attributed to India, abstract and conclusion 159-economy and 13-pp scope fixed.
+Pre-existing inconsistency found and now disclosed in the text: the global sample codes Angola
+2024, Papua New Guinea 2024 and Tanzania 2023 (joined in the survey year) as adopters, while the
+paper said 'joined before'. About 6,750 words including references and tables. Remaining before
+the final submit: author bios, AI-use wording, the author's check of the Instructions for Authors.
+
 **Full re-analysis run 2026-12-16 (core file: November 11, 2026 standardized release, same 471
 surveys and 292,314 firms as the manuscript's).** The global sample rebuilds exactly: 100,115
 firms, 162 labels (61 SBFN, 101 not), 89,797 complete cases. Those complete cases span 159
