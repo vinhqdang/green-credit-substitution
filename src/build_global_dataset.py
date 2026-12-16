@@ -9,8 +9,34 @@ import numpy as np
 import pandas as pd
 import re
 
-CORE_PATH = 'raw_data/cross_economy/standardized_core/New_Comprehensive_July_28_2026.dta'
+CORE_PATH = 'raw_data/cross_economy/standardized_core/WBES-Combined-Standardized-Surveys-Database-Global-Methodology_November_11_2026.dta'
 PROD_PATH_ZIP = 'raw_data/cross_economy/Productivity Database/Firm Level Factor Ratios_Data_and_Documentation.zip'
+
+
+def label_key(label):
+    """Lower-case ASCII letters and digits only; repairs UTF-8 read as Latin-1 first."""
+    import unicodedata
+    try:
+        label = label.encode('latin-1').decode('utf-8')
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        pass
+    label = unicodedata.normalize('NFKD', label).encode('ascii', 'ignore').decode()
+    return re.sub(r'[^a-z0-9]', '', label.lower())
+
+
+def canonical_labels(labels):
+    """Map labels to the spellings in data/global_sbfn.csv; stop if any label has no match."""
+    canon = pd.read_csv('data/global_sbfn.csv')['country_survey_label']
+    by_key = {label_key(c): c for c in canon}
+    uniq = pd.Series(labels.unique())
+    mapped = {u: by_key.get(label_key(u)) for u in uniq}
+    missing = sorted(u for u, c in mapped.items() if c is None)
+    if missing:
+        raise SystemExit(f'Survey labels with no match in data/global_sbfn.csv: {missing}')
+    changed = sorted((u, c) for u, c in mapped.items() if u != c)
+    for u, c in changed:
+        print(f'label respelled in this release: {u!r} -> {c!r}')
+    return labels.map(mapped)
 
 
 def recode_yn(s):
@@ -81,6 +107,11 @@ def main():
         if c not in ext_bd_id.columns:
             ext_bd_id[c] = np.nan
     out = pd.concat([out[keep_cols], ext_bd_id[keep_cols]], ignore_index=True)
+
+    # Later WBES releases respell some survey labels (e.g. 'BurkinaFaso2024' -> 'Burkina Faso2024').
+    # Map every label to the spelling used in data/global_sbfn.csv, matched on a normalised key,
+    # so the label-keyed SBFN, WGI, stage and BRSS tables still join.
+    out['country_survey_label'] = canonical_labels(out['country_survey_label'])
 
     out.to_parquet('data/processed/firm_analysis_global.parquet')
     print('\nSaved data/processed/firm_analysis_global.parquet', out.shape)
