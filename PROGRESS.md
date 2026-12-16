@@ -1005,4 +1005,5 @@ An independent review found no number changed. Fixes applied:
 - stale supplement pointers fixed.
 
 Estimated T&F count: text about 4,600 plus floats 1,250-1,500, so about 5,900-6,300.
+Biographical notes removed at the author's request (not required by the journal).
 Note: latex/Highlights.txt is stale (from an earlier journal) and is not part of this submission.
