@@ -104,6 +104,20 @@ Three new analyses, each answering a stated weakness rather than reframing it:
    FE. This is the link the paper currently says it cannot observe; a result either way locates
    where the chain breaks, which is the contribution EDE found missing.
 
+**Data received 2026-12-16 (partial).** The author uploaded the ECA-MENA combined file, the
+Productivity Database (November 11, 2026 version, newer than the one used for the manuscript) and
+the Bangladesh, India, Indonesia and Peru country files (in gitignored `raw_data/`). Still missing:
+the Comprehensive core file (needed for the global sample, S1-S4, C1-C5, D1-D5); Philippines 2023
+and Timor-Leste 2021 are optional. Replication check: the primary sample rebuilds to 28,042 firms
+in 41 economies and the credit AME is 0.1295, as in the manuscript. Indonesia 2023 has no k8; its
+credit item is k82, coded 1-4, so the old build left Indonesia's credit variable missing: check
+whether the manuscript's 162-economy complete-case count really includes Indonesia.
+`data/processed/supervision_focal.csv` holds the primary-sample B1-B2 results only (36 economies,
+6 SBFN members; Belarus, Egypt, Estonia, Kazakhstan, Malta, Mongolia, Uzbekistan lack BRSS
+values). OSP and independence interactions are null. The large PCP triple interaction (-1.24) is
+not interpretable: five of the six members score the maximum 6 and only Morocco differs. Rerun
+once the global sample exists.
+
 **Blocker: the WBES microdata are not in this repository or on this machine** (`raw_data/` was
 never committed, and the cloud container was replaced). Needed, at the paths the build scripts
 read:
