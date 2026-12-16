@@ -1007,3 +1007,5 @@ An independent review found no number changed. Fixes applied:
 Estimated T&F count: text about 4,600 plus floats 1,250-1,500, so about 5,900-6,300.
 Biographical notes removed at the author's request (not required by the journal).
 Note: latex/Highlights.txt is stale (from an earlier journal) and is not part of this submission.
+
+Title changed (2026-12-16) to "Green on Paper? Sustainable Banking Guidelines, Credit to Polluters and Firms' Green Investment in Emerging Economies" in the manuscript, supplement and Climate Policy cover letter.
