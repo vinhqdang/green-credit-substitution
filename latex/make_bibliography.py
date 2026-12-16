@@ -150,7 +150,7 @@ def main():
     entries = parse_bib(open(BIB).read())
     tex = open(TEX).read()
     cited = set()
-    for m in re.finditer(r'\\cite[pt]?\*?(?:\[[^\]]*\])*\{([^}]*)\}', tex):
+    for m in re.finditer(r'\\cite(?:[pt]|alt|alp)?\*?(?:\[[^\]]*\])*\{([^}]*)\}', tex):
         cited.update(k.strip() for k in m.group(1).split(','))
     missing = cited - entries.keys()
     if missing:

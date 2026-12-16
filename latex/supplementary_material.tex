@@ -18,7 +18,7 @@
 \begin{document}
 \maketitle
 
-This file reports material referred to in the main text. Tables~S1 and S2 give variable definitions and the composition of the primary sample. Table~S3 reports the causal forest's conditional effects by firm-size category. Table~S4 describes the small-sample check on waste-minimisation adoption, and Tables~S5 and S6 report additional robustness checks and the multiple-testing correction. Table~S7 gives the SBFN and regulatory-quality coding for every primary and supplementary economy, Section~S7 the Bayesian convergence diagnostics, and Table~S8 the global sample's SBFN membership by region. Main-text tables are referred to by description rather than by number.
+This file reports material referred to in the main text. Tables~S1 and S2 give variable definitions and the composition of the primary sample. Table~S3 reports the causal forest's conditional effects by firm-size category. Table~S4 describes the small-sample check on waste-minimisation adoption, and Tables~S5 and S6 report additional robustness checks and the multiple-testing correction. Table~S7 gives the SBFN and regulatory-quality coding for every primary and supplementary economy, Section~S7 the Bayesian convergence diagnostics, Table~S8 the global sample's SBFN membership by region, Tables~S9 and S10 the progression-stage and banking-supervision checks, and Table~S11 the robustness of the credit-allocation estimate. Main-text tables are referred to by description rather than by number.
 
 \section{Variable definitions}
 \label{sec:s-vardef}
@@ -385,6 +385,110 @@ Middle East and North Africa & 4 \\
 Total & 61 \\
 \bottomrule
 \end{tabular}
+\end{table}
+
+
+\section{SBFN progression stage and banking-supervision moderators}
+\label{app:stagebrss}
+
+Stage coding. For each global-sample adopter we record the overall stage of the SBFN progression matrix (Commitment 1, Formulating 2, Developing 3, Advancing 4, Consolidating 5, Mainstreaming 6) from the latest progress report published at or before the survey year (2021 overall matrix or 2024 brief), or, if none names the economy, from the earliest later report. The conservative coding uses only reports published before 1 January of the survey year. Three of the 61 adopters cannot be coded. The coding file, with page references, is in the replication package.
+
+Supervision indices. Official supervisory power (0--14), supervisory independence (0--3) and prompt corrective power (0--6) are built from the 2019 Bank Regulation and Supervision Survey (Anginer et al. 2019) with the Barth, Caprio and Levine (2004) definitions mapped onto the 2019 questionnaire; values describe 2016. Two variants of official supervisory power vary the treatment of the external-auditor items and of economies with several supervisory authorities. Indices are standardised across economies. Coverage: 120--126 global-sample and 36 primary-sample economies.
+
+\begin{table}[htbp]
+\centering
+\caption{Credit-to-green channel by SBFN progression stage, global sample (logit, CO2-emissions monitoring; country and sector fixed effects; country-clustered standard errors).}
+\label{tab:s-stage}
+\begin{footnotesize}
+\begin{tabular}{lccc}
+\toprule
+ & Coefficient & SE & $p$ \\
+\midrule
+\multicolumn{4}{l}{\emph{S1 Stage (0 for non-members)} (89{,}508 firms{,} 157 economies)} \\
+\quad Credit & 0.292 & 0.078 & $<$0.001 \\
+\quad Credit $\times$ stage & 0.120 & 0.104 & 0.249 \\
+\multicolumn{4}{l}{\emph{S2 Stage groups} (89{,}508 firms{,} 157 economies)} \\
+\quad Credit & 0.218 & 0.045 & $<$0.001 \\
+\quad Credit $\times$ Preparation (stages 1--2) & $-$0.383 & 0.177 & 0.031 \\
+\quad Credit $\times$ Developing & 0.895 & 0.376 & 0.017 \\
+\quad Credit $\times$ Advancing & 0.142 & 0.241 & 0.556 \\
+\quad Credit $\times$ Consolidating & $-$0.256 & 0.143 & 0.073 \\
+\multicolumn{4}{l}{\emph{S3 Stage{,} conservative coding} (85{,}128 firms{,} 145 economies)} \\
+\quad Credit & 0.301 & 0.076 & $<$0.001 \\
+\quad Credit $\times$ stage (conservative) & 0.130 & 0.116 & 0.263 \\
+\multicolumn{4}{l}{\emph{S4 Adopters only{,} stage 1--6} (40{,}343 firms{,} 56 economies)} \\
+\quad Credit & 2.009 & 1.015 & 0.048 \\
+\quad Credit $\times$ stage & $-$0.363 & 0.214 & 0.090 \\
+\bottomrule
+\end{tabular}
+\end{footnotesize}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Credit $\times$ SBFN $\times$ supervision index (standardised), by index and sample (logit; country-clustered standard errors). B1 is the saturated model without country fixed effects; B2 adds country fixed effects, which absorb the SBFN and index main effects.}
+\label{tab:s-brss}
+\begin{footnotesize}
+\begin{tabular}{llcccc}
+\toprule
+Index & Model & Coefficient & SE & $p$ & Economies \\
+\midrule
+\multicolumn{6}{l}{\emph{Global sample (CO2 monitoring)}} \\
+\quad Official supervisory power & B1 & 0.204 & 0.208 & 0.326 & 120 \\
+\quad Official supervisory power & B2 & 0.228 & 0.237 & 0.337 & 120 \\
+\quad Supervisory independence & B1 & 0.064 & 0.170 & 0.707 & 120 \\
+\quad Supervisory independence & B2 & $-$0.215 & 0.235 & 0.360 & 120 \\
+\quad Prompt corrective power & B1 & 0.321 & 0.335 & 0.338 & 126 \\
+\quad Prompt corrective power & B2 & 0.581 & 0.324 & 0.073 & 126 \\
+\quad Official supervisory power, narrow auditor item & B1 & 0.055 & 0.174 & 0.751 & 120 \\
+\quad Official supervisory power, narrow auditor item & B2 & 0.031 & 0.267 & 0.909 & 120 \\
+\quad Official supervisory power, minimum across authorities & B1 & 0.343 & 0.240 & 0.154 & 120 \\
+\quad Official supervisory power, minimum across authorities & B2 & 0.358 & 0.251 & 0.153 & 120 \\
+\multicolumn{6}{l}{\emph{Primary sample (green-practice adoption)}} \\
+\quad Official supervisory power & B1 & $-$0.332 & 0.241 & 0.169 & 36 \\
+\quad Official supervisory power & B2 & $-$0.416 & 0.229 & 0.069 & 36 \\
+\quad Supervisory independence & B1 & $-$0.021 & 0.184 & 0.910 & 36 \\
+\quad Supervisory independence & B2 & $-$0.192 & 0.187 & 0.306 & 36 \\
+\quad Prompt corrective power & B1 & $-$1.244 & 0.123 & $<$0.001 & 36 \\
+\quad Prompt corrective power & B2 & $-$1.247 & 0.155 & $<$0.001 & 36 \\
+\quad Official supervisory power, narrow auditor item & B1 & $-$0.114 & 0.390 & 0.771 & 36 \\
+\quad Official supervisory power, narrow auditor item & B2 & $-$0.112 & 0.441 & 0.799 & 36 \\
+\quad Official supervisory power, minimum across authorities & B1 & $-$0.292 & 0.171 & 0.088 & 36 \\
+\quad Official supervisory power, minimum across authorities & B2 & $-$0.274 & 0.259 & 0.291 & 36 \\
+\bottomrule
+\end{tabular}
+\end{footnotesize}
+\end{table}
+
+\section{Credit allocation: robustness}
+\label{app:allocation}
+
+Table~\ref{tab:s-allocation} re-estimates the main triple-difference specification under alternative samples and codings. CEMAC economies are coded as adopters through the regional entry of their common supervisor. The Rev.~3.1 sector code is recorded mainly in earlier waves, so that variant has far fewer switching economies.
+
+\begin{table}[htbp]
+\centering
+\caption{Pollution-intensive $\times$ SBFN in force: robustness of the triple-difference estimate (linear probability model; survey, ISIC-division and economy $\times$ industry-group fixed effects; standard errors clustered by economy).}
+\label{tab:s-allocation}
+\begin{footnotesize}
+\begin{tabular}{lccccc}
+\toprule
+Variant & Estimate & SE & $p$ & Firms & Economies (switching) \\
+\midrule
+Baseline (Table 1{,} column 2) & 0.022 & 0.012 & 0.062 & 123{,}153 & 181 (52) \\
+Surveys after 2010 only & 0.033 & 0.010 & $<$0.001 & 96{,}833 & 177 (34) \\
+Switching and never-adopting economies only & 0.022 & 0.012 & 0.060 & 115{,}338 & 165 (52) \\
+Switching economies only & 0.022 & 0.012 & 0.071 & 66{,}983 & 52 (52) \\
+Without the six CEMAC economies & 0.021 & 0.012 & 0.075 & 122{,}354 & 175 (50) \\
+No firm controls & 0.032 & 0.014 & 0.026 & 123{,}153 & 181 (52) \\
+Without India & 0.014 & 0.016 & 0.391 & 105{,}286 & 180 (51) \\
+Without Egypt & 0.019 & 0.013 & 0.142 & 119{,}049 & 180 (51) \\
+Without T\"urkiye & 0.021 & 0.012 & 0.097 & 120{,}173 & 180 (51) \\
+Without Indonesia & 0.027 & 0.010 & 0.009 & 120{,}238 & 180 (51) \\
+Without Mexico & 0.019 & 0.012 & 0.121 & 120{,}417 & 180 (51) \\
+Pollution intensity from ISIC Rev.~3.1 code & 0.008 & 0.016 & 0.614 & 79{,}406 & 150 (22) \\
+\bottomrule
+\end{tabular}
+\end{footnotesize}
 \end{table}
 
 \end{document}
