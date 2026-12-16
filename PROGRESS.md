@@ -104,6 +104,27 @@ Three new analyses, each answering a stated weakness rather than reframing it:
    FE. This is the link the paper currently says it cannot observe; a result either way locates
    where the chain breaks, which is the contribution EDE found missing.
 
+**Full re-analysis run 2026-12-16 (core file: November 11, 2026 standardized release, same 471
+surveys and 292,314 firms as the manuscript's).** The global sample rebuilds exactly: 100,115
+firms, 162 labels (61 SBFN, 101 not), 89,797 complete cases. Those complete cases span 159
+economies, not 162 (Indonesia has no k8, Bangladesh no sector, Taiwan no WGI): the abstract and
+introduction say '89,797 firms in 162 economies' and need fixing; the results table already says 159.
+- S1-S4 (stage, 157 economies): credit x stage null (0.12, p=0.25; conservative p=0.26); stage
+  groups non-monotone (Preparation -0.38, Developing +0.90, Advancing ns, Consolidating -0.26).
+- B1-B2 global (120-126 economies): every credit x SBFN x supervision term null (p 0.07-0.91);
+  PCP flips sign between samples, confirming the primary-sample PCP result is an artefact.
+- C1-C5 (green waves, cross-section, ~38,000 manufacturing firms, ~160 economies): dirty x SBFN
+  on credit null and positive (C1 0.14, p=0.12); loan applications null.
+- D1-D5 (all waves 2006-2026, 123,153 manufacturing firms, 181 economies, 52 switchers):
+  D2 main dirty x sbfn_active = +0.022 (CRV1 p=0.06; wild p=0.21, 95% CI [-0.004, +0.049]) on a
+  base credit rate of 0.40. The policy's theory predicts a negative sign; reductions in dirty
+  firms' relative credit access larger than about 0.4 pp are ruled out. D4 (petroleum) same.
+  D5 loan applications +0.002, CI [-0.012, +0.015]. D3 event study: pre_far 0.005 (p=0.79), no
+  pre-trend; 1-3 and 4-6 years null; 7+ years +0.044 (CRV1 p=0.03, not bootstrapped).
+Reading: banks in adopting economies do not move credit away from pollution-intensive firms. This
+locates where the theory of change breaks: at the credit-allocation link, before firms' green
+investment. Not yet in the manuscript; results unreviewed by an independent reviewer.
+
 **Data received 2026-12-16 (partial).** The author uploaded the ECA-MENA combined file, the
 Productivity Database (November 11, 2026 version, newer than the one used for the manuscript) and
 the Bangladesh, India, Indonesia and Peru country files (in gitignored `raw_data/`). Still missing:
