@@ -940,7 +940,30 @@ D2 design, wild cluster bootstrap 9,999 reps; BH q over O1-O8.
   26 switchers. The pre-adoption dirty mean is 0.154. Without India it is -0.042 (t -2.5).
   About 1,027 dirty applicants in switcher economies (429 pre, 598 post); India has 351 of them.
 - O7 collateral: -0.023, p 0.37. O8 finance a major obstacle: -0.014, p 0.24.
-None of the eight moves in the direction the policy intends. The only individually significant
+No outcome shows a statistically distinguishable move in the direction the policy intends (five of eight point estimates lie on the other side; the fixed-asset share, overdrafts and discouragement are small and imprecise). The only individually significant
 outcome (O6) has the opposite sign and does not survive BH (q 0.16).
 The coding review (independent) found 0 mismatches for O1-O5 and O7-O8.
 The baseline robustness check passed. The smoke test passed.
+
+### Manuscript integration (2026-12-16)
+
+New subsection 'Depth and terms of bank finance' (sec:intensive) and table tab:intensive in
+manuscript.tex. The abstract, Key policy insights, discussion, conclusion, limitations and cover
+letter are updated. Supplement S10 gains a definitions table (S12) and a disclosure of the O6
+correction. An independent review checked every number against the CSV (no mismatches).
+Review fixes applied:
+- 'none moves in the intended direction' is literally false, so it now reads 'no
+  statistically detectable tightening';
+- the Green Economy cross-section paragraph is moved back out of the new subsection;
+- the O1 inference disagreement (clustered vs wild) is stated;
+- the wide intervals are flagged;
+- the India-dropped O1 and O6 checks are labelled exploratory;
+- the speculative O6 reading is removed from the discussion;
+- the overdraft-interaction speculation is reconciled with the new data;
+- 'public repository' is replaced by time-stamped commits, not a registered plan.
+
+LENGTH: counted from the PDF, the main text is about 6,200 words, the abstract 239, the
+references about 1,180 and the tables about 990, about 8,600 in total. The earlier figure of
+'about 6,750' was a miscount (the pre-integration version was already about 8,200). Climate
+Policy lists 7,000 words for research articles. Whether that limit includes references and
+tables is not verified. The author must decide on cuts.

@@ -19,7 +19,7 @@
 \begin{document}
 \maketitle
 
-This file reports material referred to in the main text. Tables~S1 and S2 give variable definitions and the composition of the primary sample. Table~S3 reports the causal forest's conditional effects by firm-size category. Table~S4 describes the small-sample check on waste-minimisation adoption, and Tables~S5 and S6 report additional robustness checks and the multiple-testing correction. Table~S7 gives the SBFN and regulatory-quality coding for every primary and supplementary economy, Section~S7 the Bayesian convergence diagnostics, Table~S8 the global sample's SBFN membership by region, Tables~S9 and S10 the progression-stage and banking-supervision checks, and Table~S11 the robustness of the credit-allocation estimate. Main-text tables are referred to by description rather than by number.
+This file reports material referred to in the main text. Tables~S1 and S2 give variable definitions and the composition of the primary sample. Table~S3 reports the causal forest's conditional effects by firm-size category. Table~S4 describes the small-sample check on waste-minimisation adoption, and Tables~S5 and S6 report additional robustness checks and the multiple-testing correction. Table~S7 gives the SBFN and regulatory-quality coding for every primary and supplementary economy, Section~S7 the Bayesian convergence diagnostics, Table~S8 the global sample's SBFN membership by region, Tables~S9 and S10 the progression-stage and banking-supervision checks, Table~S11 the robustness of the credit-allocation estimate, and Table~S12 the definitions of the eight depth-and-terms outcomes. Main-text tables are referred to by description rather than by number.
 
 \section{Variable definitions}
 \label{sec:s-vardef}
@@ -488,6 +488,37 @@ Without T\"urkiye & 0.021 & 0.012 & 0.097 & 120{,}173 & 180 (51) \\
 Without Indonesia & 0.027 & 0.010 & 0.009 & 120{,}238 & 180 (51) \\
 Without Mexico & 0.019 & 0.012 & 0.121 & 120{,}417 & 180 (51) \\
 Pollution intensity from ISIC Rev.~3.1 code & 0.008 & 0.016 & 0.614 & 79{,}406 & 150 (22) \\
+\bottomrule
+\end{tabular}
+\end{footnotesize}
+\end{table}
+
+\FloatBarrier
+\subsection*{Depth and terms of bank finance}
+
+The eight outcomes in the main text's depth-and-terms table, their codings and the multiple-testing family were fixed before any of them was estimated, and all eight are reported; one coding was later corrected, as described below. Table~\ref{tab:s-intensive} gives the definitions. Negative survey codes (do not know, refused, does not apply) are treated as missing throughout.
+
+One definition was corrected after the first estimates. The rejection outcome was first coded from item k20a1 using the value labels attached to that variable in the standardised database (1 approved, 2 rejected). The database also holds the item's own label set, in which 1 is approved in full, 2 approved in part, 3 rejected and 4 withdrawn, and a cross-tabulation against item k20a (1 approved, 2 rejected) confirms that reading: every k20a1 response of 1 or 2 has k20a equal to 1, and every response of 3 has k20a equal to 2. The first coding therefore counted 1{,}336 partial approvals as rejections. The corrected outcome uses k20a, which every k20a1 respondent also answered. The first estimate was $-7.3$ percentage points (wild bootstrap $p=0.07$); the corrected one, reported in the main text, is $-6.4$ ($p=0.02$). The error was found in an independent check of the codings, not by comparing estimates, but the correction made the estimate more significant, and readers should weigh it accordingly. The pre-specification, the correction and both estimates are recorded in time-stamped commits of the project repository (link in the Data availability statement); this is a dated record, not a registered pre-analysis plan. No other outcome was changed.
+
+In an exploratory check that was not pre-specified, without India the working-capital estimate is $0.72$ percentage points (standard error 0.53, $p=0.18$) and the rejection estimate $-4.2$ (standard error 1.7, $p=0.01$; 25 switching economies).
+
+\begin{table}[htbp]
+\centering
+\caption{Depth-and-terms outcomes: definitions (World Bank Enterprise Survey core items).}
+\label{tab:s-intensive}
+\begin{footnotesize}
+\begin{tabular}{p{0.3\linewidth}p{0.42\linewidth}p{0.18\linewidth}}
+\toprule
+Outcome & Definition & Sample \\
+\midrule
+Bank share of working capital & Percentage of working capital borrowed from banks (k3bc; k3b + k3c where k3bc is missing) & All firms \\
+Bank share of fixed-asset purchases & Percentage of fixed-asset purchases financed by bank borrowing (k5bc; k5b + k5c where missing) & Firms that bought fixed assets (k4) \\
+Overdraft facility & Has an overdraft facility (k7) & All firms \\
+Applied for a loan & Applied for a new loan or credit line in the last fiscal year (k16) & All firms \\
+Discouraged borrower & Did not apply (k16), for a reason other than having no need: complex procedures, unfavourable interest rates, high collateral, insufficient size or maturity, expected rejection, or other (k17 codes 2--7); 0 for applicants and for non-applicants with no need & All firms \\
+Most recent application rejected & Most recent application rejected (k20a = 2) rather than approved (k20a = 1) & Applicants \\
+Collateral on most recent loan & Collateral required for the most recent loan or credit line (k13) & Firms with a recent loan \\
+Finance a major or severe obstacle & Access to finance rated a major or very severe obstacle (k30, 3--4 on a 0--4 scale) & All firms \\
 \bottomrule
 \end{tabular}
 \end{footnotesize}
