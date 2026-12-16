@@ -202,6 +202,13 @@ def write_core_dta(rng, path, ag, panel_firms, n_extra):
         v = np.where(rng.random(n) < p, 1.0, 2.0)
         v[rng.random(n) < 0.03] = -9.0
         return v
+
+    def pct(p, n_, r):
+        """Bank share 0-100 with about 40% of firms not answering (-9), and a few outside 0-100 (150)."""
+        v = np.round(r.uniform(0, 100, n_))
+        v[r.random(n_) < 0.4] = -9.0
+        v[r.random(n_) < 0.005] = 150.0
+        return v
     survey_year = core['survey_year'].astype(float).to_numpy()
     a14y = np.array(survey_year, dtype=float)
     spanning = set()
@@ -227,6 +234,10 @@ def write_core_dta(rng, path, ag, panel_firms, n_extra):
         'b2b': rng.choice([0.0, 0.0, 10.0, 51.0, 100.0], n),
         'd3b': rng.choice([0.0, 0.0, 5.0, 30.0], n), 'd3c': rng.choice([0.0, 0.0, 10.0], n),
         'd2': rng.lognormal(14, 1.5, n).round(0),
+        # raw codes for the intensive-margin outcomes (optional in the build; present here)
+        'k3bc': pct(0.6, n, rng), 'k3b': pct(0.5, n, rng), 'k3c': pct(0.5, n, rng),
+        'k4': yn(0.5), 'k5bc': pct(0.4, n, rng), 'k5b': pct(0.4, n, rng), 'k5c': pct(0.4, n, rng),
+        'k13': yn(0.6), 'k20a1': rng.choice([1.0, 2.0, -9.0], n),
     })
     path.parent.mkdir(parents=True, exist_ok=True)
     core_df.to_stata(path, write_index=False, version=118)

@@ -59,6 +59,19 @@ DEFAULT_CORE = ('raw_data/cross_economy/standardized_core/'
 REQUIRED_CORE = ['country', 'idstd', 'isic_v4', 'isic_v3_1', 'k8', 'k16']
 CONTROL_CORE = ['a14y', 'b2b', 'd2', 'd3b', 'd3c']
 OPTIONAL_LOAN = ['k17', 'k18', 'k19', 'k20', 'k20a', 'k20b', 'k21']
+# Raw codes for the intensive-margin outcomes O1-O8 (optional: absent codes give all-NaN columns).
+INTENSIVE_CORE = ['k3bc', 'k3b', 'k3c', 'k4', 'k5bc', 'k5b', 'k5c', 'k7', 'k13', 'k20a', 'k20a1', 'k30']
+# Outputs built from INTENSIVE_CORE, with the raw codes each one needs.
+INTENSIVE_OUT = {
+    'out_bank_wc': ['k3bc', 'k3b', 'k3c'],
+    'out_bank_fa': ['k4', 'k5bc', 'k5b', 'k5c'],
+    'out_overdraft': ['k7'],
+    'out_applied': ['k16'],
+    'out_discouraged': ['k16', 'k17'],
+    'out_rejected': ['k16', 'k20a1', 'k20a'],
+    'out_collateral': ['k13'],
+    'out_fin_obstacle': ['k30'],
+}
 ANALYSIS_GLOBAL_CONTROLS = ['sbfn_member', 'log_sales', 'foreign_owned_dummy',
                             'exporter_dummy', 'sector_broad']
 MANUF_RANGE_V4 = (10, 33)
@@ -178,6 +191,52 @@ def two_digit(s):
     """ISIC two-digit division from a numeric code; values outside 1-99 (and missing) are NaN."""
     v = pd.to_numeric(s, errors='coerce')
     return v.where(v.between(1, 99))
+
+
+def raw_code(core, code):
+    """Raw WBES code as float with negative (missing) codes set to NaN. Absent code -> all NaN."""
+    if code not in core.columns:
+        return pd.Series(np.nan, index=core.index)
+    v = pd.to_numeric(core[code], errors='coerce')
+    return v.where(v >= 0)
+
+
+def yes_no_01(s):
+    """Yes/no codes: 1 -> 1.0, 2 -> 0.0, anything else NaN."""
+    return pd.Series(np.select([s == 1, s == 2], [1.0, 0.0], default=np.nan), index=s.index)
+
+
+def bank_share(core, main, a, b):
+    """Bank share in percent: `main` where non-missing, else a + b when both are non-missing.
+    Values outside 0-100 are NaN."""
+    v = raw_code(core, main)
+    v = v.where(v.notna(), raw_code(core, a) + raw_code(core, b))
+    return v.where(v.between(0, 100))
+
+
+def intensive_outcomes(core):
+    """Outcomes O1-O8 on the core row index (NaN where not applicable). Keys are INTENSIVE_OUT keys."""
+    k4, k16, k17 = raw_code(core, 'k4'), raw_code(core, 'k16'), raw_code(core, 'k17')
+    k20a1, k20a, k30 = raw_code(core, 'k20a1'), raw_code(core, 'k20a'), raw_code(core, 'k30')
+    fa = bank_share(core, 'k5bc', 'k5b', 'k5c').where(k4 == 1)
+    discouraged = np.select([(k16 == 2) & k17.between(2, 7), (k16 == 1) | ((k16 == 2) & (k17 == 1))],
+                            [1.0, 0.0], default=np.nan)
+    # k20a: 1 = approved, 2 = rejected. k20a1 (label set K20A1: 1 approved in full, 2 approved in
+    # part, 3 rejected, 4 withdrawn) is NOT used for the coding: its value 2 is a partial approval.
+    # Every k20a1 row carries the matching k20a code (1-2 -> 1, 3 -> 2, 4 -> -3), checked by crosstab.
+    rejected = pd.Series(np.select([k20a == 2, k20a == 1], [1.0, 0.0], default=np.nan),
+                         index=core.index).where(k16 == 1)
+    obstacle = np.select([k30.isin([3, 4]), k30.isin([0, 1, 2])], [1.0, 0.0], default=np.nan)
+    return {
+        'out_bank_wc': bank_share(core, 'k3bc', 'k3b', 'k3c'),
+        'out_bank_fa': fa,
+        'out_overdraft': yes_no_01(raw_code(core, 'k7')),
+        'out_applied': yes_no_01(k16),
+        'out_discouraged': pd.Series(discouraged, index=core.index),
+        'out_rejected': rejected,
+        'out_collateral': yes_no_01(raw_code(core, 'k13')),
+        'out_fin_obstacle': pd.Series(obstacle, index=core.index),
+    }
 
 
 def read_core_header(path):
@@ -391,8 +450,16 @@ def main():
     absent = [v for v in CONTROL_CORE + OPTIONAL_LOAN if v not in varnames]
     print('Optional core variables present:', optional or 'none')
     print('Optional core variables absent :', absent or 'none')
+    intensive = [v for v in INTENSIVE_CORE if v in varnames]
+    print('Intensive-margin raw codes present:', intensive or 'none')
+    print('Intensive-margin raw codes absent :', [v for v in INTENSIVE_CORE if v not in varnames] or 'none')
+    for col, codes in INTENSIVE_OUT.items():
+        gone = [c for c in codes if c not in varnames]
+        if gone:
+            print(f'NOTE: {col} needs absent raw code(s) {gone}; the column will be all missing.')
 
-    core = pd.read_stata(core_path, columns=REQUIRED_CORE + optional, convert_categoricals=False)
+    read_cols = list(dict.fromkeys(REQUIRED_CORE + optional + intensive))
+    core = pd.read_stata(core_path, columns=read_cols, convert_categoricals=False)
     labels = core['country'].map(fix_label).astype(str)
     print(f'Core rows read: {len(core):,}; surveys: {labels.nunique()}')
 
@@ -465,6 +532,8 @@ def main():
             mfg[f'fin_loan_outcome_{code}'] = nonneg(core[code]).to_numpy()[ci]
             print(f'{code}: not 1/2 coded (values {sorted(float(v) for v in vals)[:10]}), kept raw as '
                   f'fin_loan_outcome_{code}; check its label before use')
+    for col, arr in intensive_outcomes(core).items():
+        mfg[col] = arr.to_numpy()[ci]
     mfg = build_controls_into(mfg, core)
 
     dup = mfg.duplicated(subset=['firm_id', 'label_key'], keep=False)
@@ -472,6 +541,11 @@ def main():
         print(f'WARNING: {int(dup.sum()):,} rows share a firm_id and survey key; keeping first occurrence.')
         mfg = mfg.drop_duplicates(subset=['firm_id', 'label_key'], keep='first')
     mfg = mfg.drop(columns=['_ci']).reset_index(drop=True)
+    print('\nIntensive-margin outcomes (manufacturing rows, after de-duplication):')
+    for col in INTENSIVE_OUT:
+        s = mfg[col]
+        mean = f'{s.mean():.4f}' if s.notna().any() else 'n/a'
+        print(f'    {col}: non-missing N={int(s.notna().sum()):,}; mean={mean}')
 
     # --- Restricted (green-module) output ---
     restricted = build_restricted(mfg.drop(columns=['pct_foreign_owned'], errors='ignore'), data_dir)

@@ -913,3 +913,34 @@ Expected sign if green banking policy bites: negative for O1-O4, positive for O5
 Multiplicity: Benjamini-Hochberg q-values across O1-O8 on the wild bootstrap p-values.
 Also reported: what each wild 95% CI rules out, relative to the dirty-firm mean in
 pre-adoption surveys; and the k8 baseline with India dropped (wild CI).
+
+### Amendment to O6 (2026-12-16, after the first estimates)
+
+The O6 definition above is wrong. It read the k20a1 codes from the label set attached to the
+variable (K20A: 2 = rejected). The file also holds the correct set K20A1, where 1 = approved in
+full, 2 = approved in part, 3 = rejected and 4 = withdrawn. A crosstab against k20a confirms this:
+k20a1 = 1 or 2 always has k20a = 1, k20a1 = 3 has k20a = 2, and k20a1 = 4 has k20a = -3.
+As first built, O6 counted 1,336 partial approvals as rejections.
+
+This error was found by the independent review of the coding, not by looking at estimates.
+It is disclosed here because the first O6 estimate had already been seen: -0.073, wild p 0.066.
+
+Corrected O6: k20a == 2 is 1 and k20a == 1 is 0, among applicants (k16 == 1); other codes are
+missing. Every row with a valid k20a1 also has the matching k20a, so no information is lost.
+The other seven outcomes passed the coding review with zero mismatches.
+
+### Intensive-margin results (corrected O6; data/processed/credit_allocation_intensive.csv)
+
+D2 design, wild cluster bootstrap 9,999 reps; BH q over O1-O8.
+- O0 k8: 0.022, wild p 0.21, CI [-0.004, 0.049]. Without India: 0.014, wild p 0.41, CI [-0.021, 0.049].
+- O1 bank share of working capital: +0.92 pp, wild p 0.12, q 0.47. Without India: 0.72, t 1.36.
+- O2 bank share of fixed assets: -0.58 pp, p 0.66. O3 overdraft: -0.006, p 0.72.
+  O4 applied: 0.002, p 0.82. O5 discouraged: 0.000, p 0.99.
+- O6 rejected: -0.064, CRV1 p 0.001, wild p 0.020, CI [-0.118, -0.010], q 0.16, N 19,499,
+  26 switchers. The pre-adoption dirty mean is 0.154. Without India it is -0.042 (t -2.5).
+  About 1,027 dirty applicants in switcher economies (429 pre, 598 post); India has 351 of them.
+- O7 collateral: -0.023, p 0.37. O8 finance a major obstacle: -0.014, p 0.24.
+None of the eight moves in the direction the policy intends. The only individually significant
+outcome (O6) has the opposite sign and does not survive BH (q 0.16).
+The coding review (independent) found 0 mismatches for O1-O5 and O7-O8.
+The baseline robustness check passed. The smoke test passed.
