@@ -10,6 +10,9 @@
 \usepackage{hyperref}
 \renewcommand{\thesection}{S\arabic{section}}
 \renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\usepackage{graphicx}
+\graphicspath{{../output/figures/}{figures/}}
 
 \title{Supplementary Material for \\ \emph{Credible on Paper? Evaluating the Effect of Green Banking Policy on Firms' Green Investment in Emerging Economies}}
 \author{}
@@ -19,7 +22,7 @@
 \begin{document}
 \maketitle
 
-This file reports material referred to in the main text. Tables~S1 and S2 give variable definitions and the composition of the primary sample. Table~S3 reports the causal forest's conditional effects by firm-size category. Table~S4 describes the small-sample check on waste-minimisation adoption, and Tables~S5 and S6 report additional robustness checks and the multiple-testing correction. Table~S7 gives the SBFN and regulatory-quality coding for every primary and supplementary economy, Section~S7 the Bayesian convergence diagnostics, Table~S8 the global sample's SBFN membership by region, Tables~S9 and S10 the progression-stage and banking-supervision checks, Table~S11 the robustness of the credit-allocation estimate, and Table~S12 the definitions of the eight depth-and-terms outcomes. Main-text tables are referred to by description rather than by number.
+This file reports material referred to in the main text. Tables~S1 and S2 give variable definitions and the composition of the primary sample. Table~S3 reports the causal forest's conditional effects by firm-size category. Table~S4 describes the small-sample check on waste-minimisation adoption, and Tables~S5 and S6 report additional robustness checks and the multiple-testing correction. Table~S7 gives the SBFN and regulatory-quality coding for every primary and supplementary economy, Section~S7 the Bayesian convergence diagnostics, Table~S8 the global sample's SBFN membership by region, Tables~S9 and S10 the progression-stage and banking-supervision checks, Table~S11 the robustness of the credit-allocation estimate, and Table~S12 the definitions of the eight depth-and-terms outcomes. Section~S11 reports the firm-level and country-level estimates summarised in the main text: the Bayesian hierarchical model (Table~S13), the causal forest (Table~S14 and Figure~S3), the global-sample regressions (Table~S15) and the country-level event study (Table~S16), with maps of both samples (Figures~S1 and S4) and the adoption--regulatory-quality pattern (Figure~S2). Main-text tables are referred to by description rather than by number.
 
 \section{Variable definitions}
 \label{sec:s-vardef}
@@ -231,7 +234,7 @@ global-sample regression tables (Table~\ref{tab:s-fdr} below; full calculation i
 package). The overdraft interaction's raw $p=0.031$ becomes $p=0.403$ after correction, and no
 coefficient in the family survives at a false discovery rate of 0.10 or even 0.40. We read this as
 reinforcing, with a formal multiple-testing accounting rather than only a qualitative caveat, the
-suggestive-not-conclusive framing the main text's Discussion already gives this result: an isolated
+suggestive-not-conclusive framing the main text's results section already gives this result: an isolated
 nominally-significant interaction among more than a dozen tested is exactly what a pure
 false-discovery process would be expected to produce roughly one time in twenty, and this correction
 does not let us reject that account.
@@ -240,7 +243,7 @@ does not let us reject that account.
 \centering
 \caption{Multiple-testing correction: Benjamini--Hochberg false discovery rate applied to every
 credit $\times$ institutional-moderator interaction coefficient reported under a frequentist
-estimator (main text's baseline, robustness, and global-sample regression tables above). Entries
+estimator (main text's baseline, robustness, and global-sample regression tables (Table~S15)). Entries
 marked $\dagger$ are approximate $p$-values recovered from the reported coefficient and standard
 error via a normal approximation ($z=\text{coef}/\text{se}$), since the main text reports only the
 coefficient and standard error for these terms.}
@@ -251,12 +254,12 @@ coefficient and standard error for these terms.}
 Source & Term & Raw $p$ & BH-adjusted $p$ \\
 \midrule
 Table~\ref{tab:s-robustness} (b1) Overdraft & Overdraft $\times$ SBFN & 0.031 & 0.403 \\
-Main text, global sample, M2 (country FE) & Credit $\times$ SBFN & 0.205 & 0.799 \\
-Main text, global sample, M1 (no country FE) & Credit $\times$ Reg.\ quality$^\dagger$ & 0.301 & 0.799 \\
+Table~S15, M2 (country FE) & Credit $\times$ SBFN & 0.205 & 0.799 \\
+Table~S15, M1 (no country FE) & Credit $\times$ Reg.\ quality$^\dagger$ & 0.301 & 0.799 \\
 Main text, baseline M3$^\dagger$ & Credit $\times$ Reg.\ quality & 0.310 & 0.799 \\
-Main text, global sample, M2 (country FE) & Credit $\times$ Reg.\ quality & 0.346 & 0.799 \\
+Table~S15, M2 (country FE) & Credit $\times$ Reg.\ quality & 0.346 & 0.799 \\
 Table~\ref{tab:s-robustness} (c2) Services & Credit $\times$ SBFN & 0.426 & 0.799 \\
-Main text, global sample, M1 (no country FE) & Credit $\times$ SBFN & 0.430 & 0.799 \\
+Table~S15, M1 (no country FE) & Credit $\times$ SBFN & 0.430 & 0.799 \\
 Main text, baseline M3$^\dagger$ & Credit $\times$ SBFN $\times$ Reg.\ quality & 0.702 & 0.892 \\
 Table~\ref{tab:s-robustness} (a) Continuous index, OLS & Credit $\times$ SBFN & 0.739 & 0.892 \\
 Main text, baseline M2 & Credit $\times$ SBFN & 0.773 & 0.892 \\
@@ -521,6 +524,144 @@ Collateral on most recent loan & Collateral required for the most recent loan or
 Finance a major or severe obstacle & Access to finance rated a major or very severe obstacle (k30, 3--4 on a 0--4 scale) & All firms \\
 \bottomrule
 \end{tabular}
+\end{footnotesize}
+\end{table}
+
+
+\FloatBarrier
+\section{Firm-level and country-level estimates summarised in the main text}
+\label{app:moved}
+
+The main text reports the pooled logit benchmark in full and summarises the other estimators. This section gives their full results.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth,height=0.82\textheight,keepaspectratio]{fig1_world_map.png}
+\caption{Green practice adoption and SBFN policy membership, by economy.}
+\label{fig:map}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{fig2_scatter_regquality.png}
+\caption{Green adoption vs. regulatory quality, by SBFN status.}
+\label{fig:scatter}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Bayesian hierarchical model, posterior summary (four chains, 1{,}000 post-warmup draws each).}
+\label{tab:multilevel}
+\begin{tabular}{lccccc}
+\toprule
+Parameter & Mean & SD & 89\% ETI low & 89\% ETI high & $\hat{R}$ \\
+\midrule
+Intercept & -1.93 & 0.246 & -2.30 & -1.50 & 1.00 \\
+Credit access & 0.33 & 0.097 & 0.18 & 0.49 & 1.00 \\
+SBFN member & -0.57 & 0.300 & -1.00 & -0.09 & 1.01 \\
+Credit $\times$ SBFN & 0.072 & 0.211 & -0.26 & 0.40 & 1.00 \\
+Reg.\ quality (std.) & 0.344 & 0.116 & 0.16 & 0.53 & 1.00 \\
+Credit $\times$ Reg.\ quality & 0.004 & 0.087 & -0.13 & 0.14 & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Causal forest DML: average treatment effect, CATEs, and feature importances.}
+\label{tab:causalforest}
+\begin{tabular}{lccc}
+\toprule
+Estimate & Value & 95\% CI low & 95\% CI high \\
+\midrule
+Overall ATE & 0.0733 & -0.0396 & 0.1862 \\
+CATE $\vert$ SBFN non-member & 0.0723 & -0.0300 & 0.1746 \\
+CATE $\vert$ SBFN member & 0.0758 & -0.0591 & 0.2107 \\
+CATE $\vert$ reg.\ quality tercile: low & 0.0753 & -0.0568 & 0.2075 \\
+CATE $\vert$ reg.\ quality tercile: mid & 0.0697 & -0.0355 & 0.1749 \\
+CATE $\vert$ reg.\ quality tercile: high & 0.0749 & -0.0203 & 0.1701 \\
+\midrule
+Feature & Importance & & \\
+\midrule
+SBFN member & 0.0257 & & \\
+Regulatory quality & 0.1993 & & \\
+Log sales & 0.7562 & & \\
+Exporter dummy & 0.0189 & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{fig5_cate_plot.png}
+\caption{Causal forest conditional average treatment effects, by subgroup.}
+\label{fig:cateplot}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Global-sample regressions (dependent variable: CO2-emissions monitoring, binary). Country-clustered standard errors in parentheses; M2's SBFN and regulatory-quality main effects are absorbed by country fixed effects and are not separately estimable.}
+\label{tab:global}
+\begin{tabular}{lcc}
+\toprule
+ & M1: no country FE & M2: country FE \\
+\midrule
+Credit access & 0.198** & 0.249*** \\
+ & (0.096) & (0.057) \\
+SBFN member & -0.171 & --- (absorbed) \\
+ & (0.184) & \\
+Credit $\times$ SBFN & 0.278 & 0.506 \\
+ & (0.352) & (0.399) \\
+Regulatory quality (std.) & 0.155 & --- (absorbed) \\
+ & (0.096) & \\
+Credit $\times$ Reg.\ quality & 0.092 & -0.044 \\
+ & (0.089) & (0.047) \\
+Log sales & 0.127*** & 0.288*** \\
+ & (0.027) & (0.028) \\
+Foreign owned & 0.621*** & 0.528*** \\
+ & (0.083) & (0.046) \\
+Exporter & 0.456*** & 0.335*** \\
+ & (0.094) & (0.044) \\
+Country fixed effects & No & Yes \\
+\midrule
+$N$ & 89{,}797 & 89{,}797 \\
+Countries & 159 & 159 \\
+\bottomrule
+\multicolumn{3}{l}{\footnotesize *** $p<0.01$, ** $p<0.05$, * $p<0.10$. Taiwan dropped (no WGI coverage).}
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{fig3_global_map.png}
+\caption{Combined sample coverage: 166 economies (41 primary + 162 global, net of overlap), shaded by SBFN status.}
+\label{fig:globalmap}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Country-level staggered event-study: overall average treatment effect of SBFN adoption on macro environmental outcomes. Callaway-Sant'Anna estimator, 999 bootstrap iterations; naive TWFE reported for comparison only. Full country-year panel, 2000--2024.}
+\label{tab:macrodid}
+\begin{footnotesize}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lp{6.0cm}ccc}
+\toprule
+Outcome & Specification & ATT & SE & 95\% CI \\
+\midrule
+Renewable energy \% & Callaway-Sant'Anna, no covariates, never-treated & -1.192 & 0.802 & [-2.763, 0.380] \\
+Renewable energy \% & Callaway-Sant'Anna, doubly-robust, log GDP p.c., never-treated & 0.674 & 0.916 & [-1.122, 2.470] \\
+Renewable energy \% & Callaway-Sant'Anna, doubly-robust, log GDP p.c., not-yet-treated & 0.653 & 0.919 & [-1.147, 2.454] \\
+Renewable energy \% & Naive TWFE (post dummy, country+year FE) & -4.672$^{***}$ & 1.127 & [-6.882, -2.463] \\
+\midrule
+CO2 per capita & Callaway-Sant'Anna, no covariates, never-treated & 0.631$^{***}$ & 0.179 & [0.280, 0.982] \\
+CO2 per capita & Callaway-Sant'Anna, doubly-robust, log GDP p.c., never-treated & 0.349$^{**}$ & 0.156 & [0.044, 0.655] \\
+CO2 per capita & Callaway-Sant'Anna, doubly-robust, log GDP p.c., not-yet-treated & 0.313$^{**}$ & 0.148 & [0.023, 0.603] \\
+CO2 per capita & Naive TWFE (post dummy, country+year FE) & 0.901$^{***}$ & 0.204 & [0.500, 1.302] \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\parbox{\textwidth}{\footnotesize *** 95\% CI excludes zero; ** 95\% CI excludes zero, narrower margin. Underlying data and code in the replication package.}
 \end{footnotesize}
 \end{table}
 

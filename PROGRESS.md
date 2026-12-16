@@ -967,3 +967,42 @@ references about 1,180 and the tables about 990, about 8,600 in total. The earli
 'about 6,750' was a miscount (the pre-integration version was already about 8,200). Climate
 Policy lists 7,000 words for research articles. Whether that limit includes references and
 tables is not verified. The author must decide on cuts.
+
+### Condensed to Climate Policy's length rule (2026-12-16)
+
+The author supplied the Instructions for Authors:
+- Research Article: at most 7,000 words. References are excluded. Each table or figure counts as
+  250 words for half a page and 500 for a full page.
+- Abstract about 250 words; Key policy insights 3-5 bullets, about 100 words; 3-8 keywords.
+- Double-anonymous review by one referee. Two manuscripts are required, one with author details
+  and one anonymised.
+- An Author Contributions statement goes before the references.
+- LaTeX submissions must include the .bib file.
+- No submission or publication fees.
+
+Changes (the author approved the cut; the co-author did data curation and review):
+- The body was rewritten from about 6,900 to about 4,000 words.
+- The main text keeps Tables 1-3 (allocation, depth and terms, baseline logit) and Figures 1-2
+  (coefficient plot, macro event study).
+- Moved to new Supplement Section S11: the Bayesian, causal-forest, global-sample and macro DiD
+  tables (S13-S16) and the two maps, the scatter and the CATE figures (S1-S4).
+- The old exploratory H4 (firm size) is dropped as a hypothesis, and the old H5 is renumbered H4.
+- Key policy insights are cut to about 95 words.
+- Author contributions added (author version only): Dang conceptualization, methodology, formal
+  analysis, data curation, writing - original draft; Nguyen data curation, writing - review and
+  editing.
+- make_submission_files.py now removes stale TIFFs, adds references.bib and adds the supplement
+  figures to the zip.
+
+An independent review found no number changed. Fixes applied:
+- "six" supplementary economies corrected to four;
+- the scope of the stage and supervision claims (global sample) restored in the abstract,
+  discussion and conclusion;
+- the Morocco-driven primary PCP result restored;
+- the global coding caveat restored on the 0.142 logit;
+- the single-item outcome limitation restored;
+- "where the chain breaks" changed to "first fails to appear in the data";
+- stale supplement pointers fixed.
+
+Estimated T&F count: text about 4,600 plus floats 1,250-1,500, so about 5,900-6,300.
+Note: latex/Highlights.txt is stale (from an earlier journal) and is not part of this submission.
