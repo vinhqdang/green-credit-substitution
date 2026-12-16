@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 from pandas.io.stata import StataReader
 
-CORE_NAME = 'New_Comprehensive_July_28_2026.dta'
+CORE_NAME = 'WBES-Combined-Standardized-Surveys-Database-Global-Methodology_November_11_2026.dta'
 
 # Loan-outcome candidates beyond k16 (applied) and k17 (reason for not applying).
 # Codes are unverified; the variable labels printed below are the check.
@@ -33,8 +33,8 @@ FILES = [
         'path': f'cross_economy/standardized_core/{CORE_NAME}',
         'used_by': 'build_global_dataset.py; build_credit_allocation_dataset.py',
         'required': ['country', 'idstd', 'a14y', 'ge3', 'ge7', 'k7', 'k8', 'k30',
-                     'b2b', 'd3b', 'd3c', 'd2', 'a4a', 'k16'],
-        'optional': ['k17', 'k20a', 'a4b', 'a4ax'] + LOAN_OUTCOME_CANDIDATES,
+                     'b2b', 'd3b', 'd3c', 'd2', 'isic_v4', 'isic_v3_1', 'k16'],
+        'optional': ['k17', 'k20a'] + LOAN_OUTCOME_CANDIDATES,
     },
     {
         'key': 'prod_zip',
@@ -133,25 +133,22 @@ def resolve_source(spec, raw_root, tmp_dir):
 
 
 def print_division_distribution(core_path):
-    """Count of firm-rows per two-digit ISIC division (a4a) by survey year (a14y).
+    """Firm-rows per two-digit ISIC division by survey year (a14y), for isic_v4 and isic_v3_1.
 
-    Reads only country, a14y and a4a. Used to check the ISIC revision by eye: Rev. 4 surveys
-    have divisions 10-14 and no 34-37; Rev. 3.1 surveys have 34-37.
+    Reads only country, a14y, isic_v4 and isic_v3_1. Values outside 1-99 are treated as missing.
     """
-    cols = ['country', 'a14y', 'a4a']
+    cols = ['country', 'a14y', 'isic_v4', 'isic_v3_1']
     df = pd.read_stata(core_path, columns=cols, convert_categoricals=False)
-    code = pd.to_numeric(df['a4a'], errors='coerce')
-    div = pd.Series(np.nan, index=df.index)
-    two, four = code.between(10, 99), code.between(1000, 9999)
-    div[two] = code[two]
-    div[four] = np.floor(code[four] / 100)
     year = pd.to_numeric(df['a14y'], errors='coerce').round()
-    ok = div.notna() & year.notna()
-    table = pd.crosstab(div[ok].astype(int), year[ok].astype(int))
-    print('\n=== 4. Two-digit ISIC division (a4a) by survey year (a14y): firm-rows ===')
-    print(f'(rows with a4a or a14y missing: {int((~ok).sum()):,})')
-    with pd.option_context('display.width', 250, 'display.max_columns', None):
-        print(table.to_string())
+    print('\n=== 4. Two-digit ISIC division by survey year (a14y): firm-rows ===')
+    for var in ['isic_v4', 'isic_v3_1']:
+        code = pd.to_numeric(df[var], errors='coerce')
+        div = code.where(code.between(1, 99))
+        ok = div.notna() & year.notna()
+        table = pd.crosstab(div[ok].astype(int), year[ok].astype(int))
+        print(f'\n{var} (rows with {var} or a14y missing or outside 1-99: {int((~ok).sum()):,})')
+        with pd.option_context('display.width', 250, 'display.max_columns', None):
+            print(table.to_string())
 
 
 def main():
@@ -227,7 +224,7 @@ def main():
     if core_varnames:
         print('\n=== 3. Loan-related variables in the core file (labels, for verification) ===')
         loan_like = sorted(v for v in core_varnames
-                           if (v in ('a4a', 'k16', 'k17') or (v.startswith('k') and v[1:3].isdigit()
+                           if (v in ('isic_v4', 'isic_v3_1', 'k16', 'k17') or (v.startswith('k') and v[1:3].isdigit()
                                                               and 16 <= int(v[1:3]) <= 29)))
         for v in loan_like:
             print(f'  {v:8s} {core_labels.get(v, "")}')

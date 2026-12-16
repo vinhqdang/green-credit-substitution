@@ -8,6 +8,11 @@ repository (data/global_sbfn.csv, data/sbfn_stage_global.csv,
 data/brss_supervision_by_survey.csv), so the label-matching code runs on real keys.
 Nothing is written into data/ or data/processed/.
 
+Sector coding in the synthetic core: isic_v4 (ISIC Rev. 4 division) and isic_v3_1 (ISIC Rev. 3.1
+division), 2-digit, consistent with each other for manufacturing through a Rev. 4 -> Rev. 3.1
+mapping. Some firms have isic_v3_1 missing, some have isic_v4 missing, and two surveys have
+isic_v4 entirely missing (they must be excluded from the build outputs).
+
 Modes:
   python tests/make_synthetic_wbes.py --smoke
       Generate into a temporary directory, run check_wbes_variables.py,
@@ -33,12 +38,17 @@ REPO = Path(__file__).resolve().parents[1]
 SRC = REPO / 'src'
 REAL_COUNTRY_FILES = ['sbfn_stage_global.csv', 'brss_supervision_by_survey.csv', 'dirty_industry_isic.csv',
                       'macro_country_treatment_panel.csv', 'global_country_iso_mapping.csv']
-CORE_REL = 'raw_data/cross_economy/standardized_core/New_Comprehensive_July_28_2026.dta'
+CORE_REL = 'raw_data/cross_economy/standardized_core/WBES-Combined-Standardized-Surveys-Database-Global-Methodology_November_11_2026.dta'
 BANNER = 'SYNTHETIC DATA - RANDOM VALUES - NOT WBES - DO NOT ANALYSE OR PUBLISH'
 
-MANUF_CODES = [1511, 1711, 1810, 1910, 2010, 2101, 2110, 2412, 2423, 2511, 2610, 2710,
-               2811, 2919, 3000, 3311, 3410, 3530, 3610]
-NONMANUF_CODES = [4520, 5010, 5520, 6010, 7010, 7420]
+# Rev. 4 manufacturing divisions and their Rev. 3.1 counterparts (consistent with the dirty CSV:
+# Rev. 4 17, 20, 23, 24 map to Rev. 3.1 21, 24, 26, 27; petroleum 19 maps to 23).
+MAP_V4_TO_V31 = {10: 15, 13: 17, 17: 21, 19: 23, 20: 24, 22: 25, 23: 26, 24: 27, 25: 28,
+                 28: 29, 29: 34, 31: 36}
+# Non-manufacturing divisions (Rev. 4 -> Rev. 3.1), only for the sector_broad side of the data.
+MAP_NONMANUF = {46: 51, 47: 52, 56: 55, 49: 60, 41: 45}
+V4_MISSING_SURVEYS = 2          # surveys whose isic_v4 is entirely missing
+OUT_OF_RANGE_V31 = 513          # real core file has a few such values; the build treats them as missing
 
 
 def fix_label(s):
@@ -111,16 +121,10 @@ def pick_global_labels(rng, repo):
     return labels, flags
 
 
-REV4_MANUF = [1011, 1311, 1411, 1711, 2011, 2110, 2221, 2310, 2420, 2592, 2651, 2814, 2910, 3311]
-MANUF31_NO3437 = [c for c in MANUF_CODES if c < 3400 or c > 3700]   # keep Rev. 3.1 manufacturing below 34
-UNKNOWN_CODES = [c for c in MANUF_CODES if 1500 <= c < 3400]        # divisions 15-33 only: 'neither' -> unknown
-
-
 def panel_survey_plan(rng, repo):
-    """(name, survey year, ISIC revision or 'unknown') for multi-year economies.
+    """(name, survey year) for multi-year economies.
 
-    Switchers (ever-treated, join 2010-2022): surveys at join-8 (unknown ISIC revision), -6, -3,
-    -1, 0, +1, +4 and +7. Surveys from 2019 on are coded Rev. 4 in about half the cases.
+    Switchers (ever-treated, join 2010-2022): surveys at join-8, -6, -3, -1, 0, +1, +4 and +7.
     Never-members: 2012, 2019 and 2023. Turkey (join 2015) also gets an old-spelling survey
     'Turkey2013'. Names are the treatment-panel names, except Turkey.
     """
@@ -130,48 +134,48 @@ def panel_survey_plan(rng, repo):
     nv = panel[panel['ever_treated'].eq(False)]
     nv = nv.sample(n=3, random_state=int(rng.integers(1_000_000)))
     plan = []
-
-    def rev_for(y, allow_unknown=False):
-        if allow_unknown:
-            return 'unknown'
-        return '4' if (y >= 2019 and rng.random() < 0.5) else '3.1'
-
     for _, r in sw.iterrows():
         j = int(r['join_year'])
         for y in sorted({j - 8, j - 6, j - 3, j - 1, j, j + 1, j + 4, j + 7}):
             if 2006 <= y <= 2025:
-                plan.append((r['name'], y, rev_for(y, allow_unknown=(y == j - 8))))
+                plan.append((r['name'], y))
     for _, r in nv.iterrows():
         for y in (2012, 2019, 2023):
-            plan.append((r['name'], y, rev_for(y)))
+            plan.append((r['name'], y))
     tur = panel[panel['iso3'].eq('TUR')]
     if len(tur):
-        plan.append(('Turkey', 2013, '3.1'))      # old WBES spelling, pre-adoption (join 2015)
-    plan.append(('Taiwan, China', 2019, '3.1'))   # surveyed by WBES, outside the treatment panel
+        plan.append(('Turkey', 2013))      # old WBES spelling, pre-adoption (join 2015)
+    plan.append(('Taiwan, China', 2019))   # surveyed by WBES, outside the treatment panel
     return plan
 
 
 def panel_survey_firms(rng, repo, id_start, per_survey=60):
-    """Firm rows for the plan of panel_survey_plan; also returns the revision of each survey label."""
+    """Firm rows for the plan of panel_survey_plan."""
     plan = panel_survey_plan(rng, repo)
-    recs, fid, rev_of = [], id_start, {}
-    for name, y, rev in plan:
+    recs, fid = [], id_start
+    for name, y in plan:
         label = fix_label(f'{name}{y}')
-        rev_of[label] = rev
         for _ in range(per_survey):
             fid += 1
             recs.append({'country_survey_label': label, 'firm_id': fid, 'survey_year': y})
-    return pd.DataFrame(recs), rev_of
+    return pd.DataFrame(recs)
 
 
-def write_core_dta(rng, path, ag, panel_firms, rev_of, n_extra):
+def pick_v4_missing_surveys(rng, labels):
+    """Two surveys (not Taiwan or Turkey, which the smoke test follows) with isic_v4 entirely missing."""
+    cands = sorted(l for l in set(labels) if not l.startswith(('Taiwan', 'Turkey', 'Synthetica')))
+    return sorted(rng.choice(cands, size=V4_MISSING_SURVEYS, replace=False).tolist())
+
+
+def write_core_dta(rng, path, ag, panel_firms, n_extra):
     """Standardized core stand-in spanning several surveys per economy.
 
     Contains the green-wave global firms (ag; so the C models still run), multi-year firms for
     the panel plan, and n_extra firms under a name that is in no mapping file (unmatched).
-    ISIC codes follow each survey's revision (Rev. 3.1 surveys carry a 34-37 division, Rev. 4
-    surveys carry 10-14 and no 34-37, unknown surveys carry neither). a14y is the survey year,
-    with two years in some surveys. ge7 is answered only by green-wave firms.
+    isic_v4 and isic_v3_1 are consistent for manufacturing (MAP_V4_TO_V31). About 35% of firms
+    have isic_v3_1 missing, 4% have isic_v4 missing, 1% carry an out-of-range isic_v3_1 (513).
+    V4_MISSING_SURVEYS surveys have isic_v4 entirely missing. a14y is the survey year, with two
+    years in some surveys. ge7 is answered only by green-wave firms.
     """
     ag_base = pd.DataFrame({'country_survey_label': ag['country_survey_label'].values,
                             'firm_id': ag['firm_id'].values,
@@ -181,30 +185,19 @@ def write_core_dta(rng, path, ag, panel_firms, rev_of, n_extra):
     core = pd.concat([ag_base, panel_firms, extra], ignore_index=True)
     n = len(core)
     labels = core['country_survey_label'].map(fix_label).astype(str).to_numpy()
-    revs = np.array([rev_of.get(l, '3.1') for l in labels])
     green = core['firm_id'].lt(700000).to_numpy()
+
+    v4_missing = pick_v4_missing_surveys(rng, labels)
     is_manuf = rng.random(n) < 0.6
-    a4a = np.empty(n, dtype=float)
-    for i in range(n):
-        r = revs[i]
-        if r == '4':
-            pool, nonm = REV4_MANUF, NONMANUF_CODES
-        elif r == 'unknown':
-            pool, nonm = UNKNOWN_CODES, NONMANUF_CODES
-        else:
-            pool, nonm = MANUF31_NO3437, NONMANUF_CODES
-        a4a[i] = rng.choice(pool) if is_manuf[i] else rng.choice(nonm)
-    # force one division per survey so the detected revision is known
-    first = {}
-    for i, l in enumerate(labels):
-        if l not in first:
-            first[l] = i
-    for l, i in first.items():
-        if revs[i] == '4':
-            a4a[i] = 1011
-        elif revs[i] == '3.1':
-            a4a[i] = 3410
-    a4a[rng.random(n) < 0.02] = -9
+    v4_pool, v4_nonm = np.array(sorted(MAP_V4_TO_V31)), np.array(sorted(MAP_NONMANUF))
+    isic_v4 = np.where(is_manuf, rng.choice(v4_pool, n), rng.choice(v4_nonm, n)).astype(float)
+    isic_v31 = np.array([MAP_V4_TO_V31.get(int(v), np.nan) if m else MAP_NONMANUF[int(v)]
+                         for v, m in zip(isic_v4, is_manuf)], dtype=float)
+    isic_v31[rng.random(n) < 0.35] = np.nan                 # isic_v3_1 missing
+    isic_v31[rng.random(n) < 0.01] = OUT_OF_RANGE_V31       # out-of-range value, treated as missing
+    isic_v4[rng.random(n) < 0.04] = np.nan                  # isic_v4 missing
+    isic_v4[np.isin(labels, v4_missing)] = np.nan           # whole surveys without isic_v4
+
     def yn(p):
         v = np.where(rng.random(n) < p, 1.0, 2.0)
         v[rng.random(n) < 0.03] = -9.0
@@ -225,7 +218,8 @@ def write_core_dta(rng, path, ag, panel_firms, rev_of, n_extra):
         'country': labels,
         'idstd': core['firm_id'].astype('int64'),
         'a14y': a14y,
-        'a4a': a4a,
+        'isic_v4': isic_v4,
+        'isic_v3_1': isic_v31,
         'ge3': yn(0.4), 'ge7': ge7,
         'k7': yn(0.3), 'k8': yn(0.4), 'k16': yn(0.5), 'k17': rng.choice([1.0, 2.0, 3.0, -9.0], n),
         'k18': yn(0.6), 'k19': yn(0.6), 'k20a': rng.choice([1.0, 2.0, 3.0], n),
@@ -236,12 +230,28 @@ def write_core_dta(rng, path, ag, panel_firms, rev_of, n_extra):
     })
     path.parent.mkdir(parents=True, exist_ok=True)
     core_df.to_stata(path, write_index=False, version=118)
-    rev4 = sorted({l for l, r in rev_of.items() if r == '4'})
-    unknown = sorted({l for l, r in rev_of.items() if r == 'unknown'})
-    print(f'Core stand-in: {n:,} firm-rows; {len(set(labels))} surveys; Rev. 4 surveys {len(rev4)}; '
-          f'unknown-revision surveys {len(unknown)}; surveys with a14y spanning two years {len(spanning)}; '
+    print(f'Core stand-in: {n:,} firm-rows; {len(set(labels))} surveys; surveys with isic_v4 entirely missing '
+          f'{len(v4_missing)}; surveys with a14y spanning two years {len(spanning)}; '
           f'a14y missing {int(np.isnan(a14y).sum()):,} rows')
-    return core_df, {'rev4': rev4, 'unknown': unknown, 'spanning': sorted(spanning)}
+    return core_df, {'v4_missing': v4_missing, 'spanning': sorted(spanning)}
+
+
+def write_base_inputs(rng, data, proc, ag, repo):
+    """Country-level inputs and the analysis_* stand-ins (the global and primary samples)."""
+    for f in REAL_COUNTRY_FILES:
+        shutil.copy(repo / 'data' / f, data / f)
+    ag.drop(columns=['sample', 'green_adoption_binary', 'size_cat']).to_parquet(
+        proc / 'analysis_global.parquet', index=False)
+
+    brss = pd.read_csv(repo / 'data/brss_supervision_by_survey.csv')
+    primary = brss[brss['sample'] == 'primary']
+    members = pd.read_csv(repo / 'data/global_sbfn.csv')
+    member_names = {name_key(x) for x in members.loc[members['sbfn_member'] == 1, 'country_survey_label']}
+    p_labels = [fix_label(x) for x in primary['country_survey_label']]
+    p_flags = [int(name_key(x) in member_names) for x in p_labels]
+    ap = make_firms(rng, p_labels, 60, p_flags, 'primary', id_start=500000)
+    ap.drop(columns=['sample', 'co2_monitor']).to_parquet(proc / 'analysis_main.parquet', index=False)
+    return p_labels
 
 
 def guard_out(target):
@@ -263,27 +273,13 @@ def generate(out_root, seed=20260815):
     proc = data / 'processed'
     proc.mkdir(parents=True, exist_ok=True)
 
-    # Real country-level files (not synthetic): copied so the scripts read them from --data-dir
-    for f in REAL_COUNTRY_FILES:
-        shutil.copy(REPO / 'data' / f, data / f)
-
     g_labels, g_flags = pick_global_labels(rng, REPO)
     ag = make_firms(rng, g_labels, 120, g_flags, 'global', id_start=100000)
-    ag.drop(columns=['sample', 'green_adoption_binary', 'size_cat']).to_parquet(
-        proc / 'analysis_global.parquet', index=False)
+    p_labels = write_base_inputs(rng, data, proc, ag, REPO)
 
-    brss = pd.read_csv(REPO / 'data/brss_supervision_by_survey.csv')
-    primary = brss[brss['sample'] == 'primary']
-    members = pd.read_csv(REPO / 'data/global_sbfn.csv')
-    member_names = {name_key(x) for x in members.loc[members['sbfn_member'] == 1, 'country_survey_label']}
-    p_labels = [fix_label(x) for x in primary['country_survey_label']]
-    p_flags = [int(name_key(x) in member_names) for x in p_labels]
-    ap = make_firms(rng, p_labels, 60, p_flags, 'primary', id_start=500000)
-    ap.drop(columns=['sample', 'co2_monitor']).to_parquet(proc / 'analysis_main.parquet', index=False)
-
-    panel_firms, rev_of = panel_survey_firms(rng, REPO, id_start=700000)
-    rev_of.update({fix_label(l): '3.1' for l in ag['country_survey_label'].unique()})
-    core_df, expect = write_core_dta(rng, out_root / CORE_REL, ag, panel_firms, rev_of, n_extra=40)
+    panel_firms = panel_survey_firms(rng, REPO, id_start=700000)
+    # Green-wave global surveys also get isic codes (through the same generator)
+    core_df, expect = write_core_dta(rng, out_root / CORE_REL, ag, panel_firms, n_extra=40)
     expect['unmatched'] = 'Synthetica Testland2021'
     expect['turkey'] = 'Turkey2013'
     (data / 'SYNTHETIC_DATA_README.txt').write_text(BANNER + '\n', encoding='utf-8')   # guard marker
@@ -345,6 +341,8 @@ def smoke(keep):
             'build_credit_allocation_dataset --allow-unmatched')
         if not (data / 'core_unmatched_names.txt').exists():
             raise SystemExit('FAILED: unmatched list file not written')
+        if (data / 'processed' / 'isic_revision_by_survey.csv').exists():
+            raise SystemExit('FAILED: isic_revision_by_survey.csv should no longer be written')
 
         # Synthetic guard: writing into the repository must be refused
         run([SRC / 'build_credit_allocation_dataset.py', '--data-dir', data, '--out-dir', REPO / 'data/processed',
@@ -358,19 +356,27 @@ def smoke(keep):
             'analysis_credit_allocation')
 
         allw = pd.read_parquet(data / 'processed' / 'credit_allocation_all_waves.parquet')
-        revs = set(allw['isic_revision'].astype(str))
-        if not {'3.1', '4'} <= revs:
-            raise SystemExit(f'FAILED: expected both ISIC revisions in the all-waves data, found {revs}')
+        if set(allw['isic_revision'].astype(str)) != {'4'}:
+            raise SystemExit('FAILED: isic_revision should be the constant 4 in the all-waves data')
+        if not allw['isic_2digit'].between(10, 33).all():
+            raise SystemExit('FAILED: manufacturing rows outside isic_2digit 10-33')
+        for col in ['isic_2digit', 'dirty_mw', 'dirty_mw_plus_petroleum', 'dirty_mw_v31', 'isic_v3_1']:
+            if col not in allw.columns:
+                raise SystemExit(f'FAILED: column {col} missing in all-waves data')
+        v31 = allw['dirty_mw_v31'].dropna()
+        if not v31.isin([0.0, 1.0]).all():
+            raise SystemExit('FAILED: dirty_mw_v31 is not 0/1 where defined')
+        both = allw[['dirty_mw', 'dirty_mw_v31']].dropna()
+        if len(both) == 0 or not (both['dirty_mw'] == both['dirty_mw_v31']).all():
+            raise SystemExit('FAILED: dirty_mw and dirty_mw_v31 disagree although the synthetic mapping is consistent')
+        if allw['dirty_mw_v31'].isna().sum() <= allw['dirty_mw'].isna().sum():
+            raise SystemExit('FAILED: dirty_mw_v31 should be missing for firms without isic_v3_1')
+        for lab in expect['v4_missing']:
+            if (allw['country_survey_label'] == lab).any():
+                raise SystemExit(f'FAILED: survey with isic_v4 entirely missing was not excluded: {lab}')
         twn = allw[allw['country_survey_label'].str.startswith('Taiwan')]
         if twn.empty or set(twn['iso3'].astype(str)) != {'TWN'} or twn['sbfn_active'].ne(0).any():
             raise SystemExit('FAILED: Taiwan survey did not map to TWN as a never-member (sbfn_active 0)')
-        for lab in expect['rev4']:
-            got = set(allw.loc[allw['country_survey_label'] == lab, 'isic_revision'].astype(str))
-            if got - {'4'}:
-                raise SystemExit(f'FAILED: Rev. 4 survey {lab} detected as {got}')
-        for lab in expect['unknown']:
-            if (allw['country_survey_label'] == lab).any():
-                raise SystemExit(f'FAILED: unknown-revision survey {lab} was not excluded')
         tr = allw[allw['country_survey_label'] == expect['turkey']]
         if tr.empty or set(tr['iso3'].astype(str)) != {'TUR'}:
             raise SystemExit('FAILED: old spelling Turkey2013 did not map to TUR')
@@ -378,11 +384,12 @@ def smoke(keep):
             raise SystemExit('FAILED: unmatched name received an ISO3')
         for lab in expect['spanning']:
             if not (allw['country_survey_label'] == lab).any():
-                continue                              # excluded (unknown ISIC revision)
+                continue
             if allw.loc[allw['country_survey_label'] == lab, 'survey_year'].nunique() != 1:
                 raise SystemExit(f'FAILED: survey year not unique within {lab}')
-        print('\nBuild checks passed: revisions, unknown exclusion, Turkey2013 -> TUR, Taiwan -> TWN '
-              '(never-member), unmatched kept without ISO3, one survey year per survey.')
+        print('\nBuild checks passed: isic_revision constant 4, isic_2digit 10-33, dirty_mw_v31 consistent, '
+              'isic_v4-missing surveys excluded, Turkey2013 -> TUR, Taiwan -> TWN (never-member), '
+              'unmatched kept without ISO3, one survey year per survey.')
 
         expected = [data / 'processed' / 'credit_allocation_global.parquet',
                     data / 'processed' / 'credit_allocation_all_waves.parquet',

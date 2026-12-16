@@ -1,0 +1,182 @@
+country_name,iso3,match_method
+Afghanistan,AFG,global_mapping
+Albania,ALB,global_mapping
+Angola,AGO,global_mapping
+Antigua and Barbuda,ATG,global_mapping
+Argentina,ARG,global_mapping
+Armenia,ARM,global_mapping
+Australia,AUS,global_mapping
+Austria,AUT,global_mapping
+Azerbaijan,AZE,global_mapping
+Bahamas,BHS,manual_override
+Bahrain,BHR,global_mapping
+Bangladesh,BGD,global_mapping
+Barbados,BRB,global_mapping
+Belarus,BLR,treatment_panel
+Belgium,BEL,global_mapping
+Belize,BLZ,global_mapping
+Benin,BEN,global_mapping
+Bhutan,BTN,global_mapping
+Bolivia,BOL,global_mapping
+Bosnia and Herzegovina,BIH,global_mapping
+Botswana,BWA,global_mapping
+Brazil,BRA,global_mapping
+Brunei Darussalam,BRN,global_mapping
+Bulgaria,BGR,global_mapping
+Burkina Faso,BFA,global_mapping
+Burundi,BDI,global_mapping
+Cabo Verde,CPV,global_mapping
+Cambodia,KHM,global_mapping
+Cameroon,CMR,global_mapping
+Canada,CAN,global_mapping
+Central African Republic,CAF,global_mapping
+Chad,TCD,global_mapping
+Chile,CHL,global_mapping
+China,CHN,global_mapping
+Colombia,COL,global_mapping
+Comoros,COM,global_mapping
+Congo,COG,global_mapping
+Costa Rica,CRI,global_mapping
+Cote d'Ivoire,CIV,global_mapping
+Croatia,HRV,global_mapping
+Cyprus,CYP,global_mapping
+Czechia,CZE,global_mapping
+DRC,COD,global_mapping
+Denmark,DNK,global_mapping
+Djibouti,DJI,global_mapping
+Dominica,DMA,treatment_panel
+Dominican Republic,DOM,global_mapping
+Ecuador,ECU,global_mapping
+Egypt,EGY,global_mapping
+El Salvador,SLV,global_mapping
+Equatorial Guinea,GNQ,global_mapping
+Eritrea,ERI,treatment_panel
+Estonia,EST,global_mapping
+Eswatini,SWZ,global_mapping
+Ethiopia,ETH,global_mapping
+Federal Republic of Somalia,SOM,global_mapping
+Fiji,FJI,global_mapping
+Finland,FIN,global_mapping
+France,FRA,global_mapping
+Gabon,GAB,global_mapping
+Gambia,GMB,global_mapping
+Georgia,GEO,global_mapping
+Germany,DEU,global_mapping
+Ghana,GHA,global_mapping
+Greece,GRC,global_mapping
+Grenada,GRD,global_mapping
+Guatemala,GTM,global_mapping
+Guinea,GIN,global_mapping
+Guinea-Bissau,GNB,global_mapping
+Guyana,GUY,treatment_panel
+Honduras,HND,treatment_panel
+Hong Kong SAR China,HKG,global_mapping
+Hungary,HUN,global_mapping
+Iceland,ISL,global_mapping
+India,IND,global_mapping
+Indonesia,IDN,global_mapping
+Iraq,IRQ,treatment_panel
+Ireland,IRL,global_mapping
+Israel,ISR,global_mapping
+Italy,ITA,global_mapping
+Jamaica,JAM,global_mapping
+Japan,JPN,global_mapping
+Jordan,JOR,global_mapping
+Kazakhstan,KAZ,global_mapping
+Kenya,KEN,global_mapping
+Kiribati,KIR,global_mapping
+Korea Republic,KOR,global_mapping
+Kosovo,XKX,global_mapping
+Kuwait,KWT,global_mapping
+Kyrgyz Republic,KGZ,global_mapping
+Lao PDR,LAO,global_mapping
+Latvia,LVA,global_mapping
+Lebanon,LBN,treatment_panel
+Lesotho,LSO,global_mapping
+Liberia,LBR,global_mapping
+Lithuania,LTU,global_mapping
+Luxembourg,LUX,global_mapping
+Madagascar,MDG,treatment_panel
+Malawi,MWI,global_mapping
+Malaysia,MYS,global_mapping
+Maldives,MDV,global_mapping
+Mali,MLI,global_mapping
+Malta,MLT,global_mapping
+Mauritania,MRT,global_mapping
+Mauritius,MUS,global_mapping
+Mexico,MEX,global_mapping
+"Micronesia, Fed. Sts.",FSM,treatment_panel
+Moldova,MDA,global_mapping
+Mongolia,MNG,global_mapping
+Montenegro,MNE,global_mapping
+Morocco,MAR,global_mapping
+Mozambique,MOZ,global_mapping
+Myanmar,MMR,treatment_panel
+Namibia,NAM,global_mapping
+Nepal,NPL,global_mapping
+Netherlands,NLD,global_mapping
+New Zealand,NZL,global_mapping
+Nicaragua,NIC,treatment_panel
+Niger,NER,global_mapping
+Nigeria,NGA,global_mapping
+North Macedonia,MKD,global_mapping
+Norway,NOR,global_mapping
+Oman,OMN,global_mapping
+Pakistan,PAK,global_mapping
+Panama,PAN,global_mapping
+Papua New Guinea,PNG,global_mapping
+Paraguay,PRY,global_mapping
+Peru,PER,global_mapping
+Philippines,PHL,global_mapping
+Poland,POL,global_mapping
+Portugal,PRT,global_mapping
+Qatar,QAT,global_mapping
+Romania,ROU,global_mapping
+Russia,RUS,manual_override
+Rwanda,RWA,global_mapping
+Samoa,WSM,global_mapping
+Sao Tome and Principe,STP,global_mapping
+Saudi Arabia,SAU,global_mapping
+Senegal,SEN,global_mapping
+Serbia,SRB,global_mapping
+Seychelles,SYC,global_mapping
+Sierra Leone,SLE,global_mapping
+Singapore,SGP,global_mapping
+Slovak Republic,SVK,global_mapping
+Slovenia,SVN,global_mapping
+Solomon Islands,SLB,global_mapping
+South Sudan,SSD,global_mapping
+Southafrica,ZAF,treatment_panel
+Spain,ESP,global_mapping
+SriLanka,LKA,global_mapping
+St. Lucia,LCA,global_mapping
+Stkittsandnevis,KNA,manual_override
+Stvincentandthegrenadines,VCT,manual_override
+Sudan,SDN,treatment_panel
+Suriname,SUR,global_mapping
+Sweden,SWE,global_mapping
+Switzerland,CHE,global_mapping
+Taiwan China,TWN,global_mapping
+Tajikistan,TJK,global_mapping
+Tanzania,TZA,global_mapping
+Thailand,THA,global_mapping
+Timor-Leste,TLS,global_mapping
+Togo,TGO,global_mapping
+Tonga,TON,global_mapping
+Trinidad and Tobago,TTO,global_mapping
+Tunisia,TUN,global_mapping
+Turkiye,TUR,global_mapping
+Turkmenistan,TKM,global_mapping
+Uganda,UGA,global_mapping
+Ukraine,UKR,treatment_panel
+United Kingdom,GBR,global_mapping
+United States,USA,global_mapping
+Uruguay,URY,global_mapping
+Uzbekistan,UZB,global_mapping
+Vanuatu,VUT,global_mapping
+Venezuela,VEN,manual_override
+Viet Nam,VNM,global_mapping
+West Bank And Gaza,PSE,global_mapping
+Yemen,YEM,manual_override
+Zambia,ZMB,global_mapping
+Zimbabwe,ZWE,global_mapping
